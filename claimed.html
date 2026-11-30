@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SFAC L&F" />
+  <meta name="theme-color" content="#8B0000" />
+  <meta name="description" content="SFAC Bacoor Campus Lost & Found Portal" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <title>SFAC Lost & Found – Claimed & Review</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+  <style>
+    .high-risk-tag{display:inline-flex;align-items:center;gap:3px;background:rgba(192,57,43,0.1);color:#c0392b;border:1px solid rgba(192,57,43,0.25);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.5px;}
+    .cash-tag{display:inline-flex;align-items:center;gap:3px;background:rgba(39,174,96,0.1);color:#1a6b3a;border:1px solid rgba(39,174,96,0.25);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;}
+    .lr-badge{display:inline-flex;align-items:center;gap:3px;background:rgba(52,152,219,0.12);color:#2980b9;border:1px solid rgba(52,152,219,0.3);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;}
+    /* Tab toggle */
+    .tab-toggle{display:flex;gap:6px;margin-bottom:1.2rem;flex-wrap:wrap;border-bottom:2px solid #eee;padding-bottom:0;}
+    .tab-btn{padding:9px 20px;border-radius:8px 8px 0 0;border:2px solid #eee;border-bottom:none;background:white;font-family:Poppins,sans-serif;font-size:0.83rem;font-weight:600;cursor:pointer;transition:all 0.2s;color:#888;position:relative;bottom:-2px;}
+    .tab-btn.active{color:var(--sfac-red);border-color:var(--sfac-red);background:white;border-bottom:2px solid white;}
+    .tab-btn .count-pill{display:inline-flex;align-items:center;justify-content:center;background:#e74c3c;color:white;font-size:0.65rem;font-weight:700;width:18px;height:18px;border-radius:50%;margin-left:5px;vertical-align:middle;}
+    /* Review cards */
+    .req-group{background:white;border-radius:12px;box-shadow:var(--shadow);margin-bottom:1.5rem;overflow:hidden;}
+    .req-group-header{background:linear-gradient(135deg,#f8f9fa,#eee);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:2px solid #e8e8e8;}
+    .req-card{padding:14px 18px;border-bottom:1px solid #f5f5f5;transition:background 0.15s;}
+    .req-card:last-child{border-bottom:none;}
+    .req-card.conflict-item{background:rgba(192,57,43,0.025);}
+    .req-card:hover{background:rgba(0,0,0,0.015);}
+    /* LR cross-ref table */
+    .lr-xref-table{width:100%;border-collapse:collapse;font-size:0.8rem;margin-top:6px;}
+    .lr-xref-table th{background:#f0f7ff;color:#2980b9;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.5px;padding:6px 10px;text-align:left;font-weight:700;}
+    .lr-xref-table td{padding:6px 10px;border-bottom:1px solid #f0f0f0;vertical-align:middle;}
+    .lr-xref-table tr:last-child td{border-bottom:none;}
+    .match-yes{color:#27ae60;font-weight:700;}
+    .match-no{color:#c0392b;font-weight:700;}
+    .section-divider{font-size:0.72rem;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:1px;padding:6px 0 4px;border-bottom:1px solid #eee;margin:10px 0 8px;}
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="home.html" class="navbar-brand">
+      <div class="logo-circle">SFAC</div>
+      <div class="brand-text">
+        <span class="brand-title">SFAC Lost &amp; Found</span>
+        <span class="brand-sub">Bacoor Campus</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="home.html">🏠 Home</a></li>
+      <li><a href="lostandfound.html">🔍 Lost &amp; Found</a></li>
+      <li><a href="claimed.html" class="active">✅ Claimed</a></li>
+      <li><a href="unclaimed.html">🕐 Not Claimed</a></li>
+      <li id="nav-admin-link" style="display:none;"><a href="admin.html">⚙️ Manage Users</a></li>
+    </ul>
+    <div class="nav-user">
+      <span class="user-badge" id="nav-user-role">—</span>
+      <span style="color:rgba(255,255,255,0.8);font-size:0.82rem;" id="nav-user-name">—</span>
+      <button class="btn-logout" onclick="SFAC_APP.logout()">🚪 Logout</button>
+    </div>
+  </nav>
+
+  <div class="hero-banner" style="background:linear-gradient(135deg,#1a6b3a 0%,#27ae60 50%,#1a6b3a 100%);">
+    <h1>✅ <span>Claimed</span> &amp; <span style="color:var(--sfac-gold-light);">Review</span></h1>
+    <div class="gold-divider"></div>
+    <p>Claimed items · Pending claim queue · Lost report cross-references</p>
+  </div>
+
+  <div class="main-content">
+
+    <!-- Stats row -->
+    <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:1.5rem;">
+      <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-info"><h3 id="sc-claimed">0</h3><p>Total Claimed</p></div></div>
+      <div class="stat-card orange"><div class="stat-icon">⏳</div><div class="stat-info"><h3 id="sc-pending">0</h3><p>Pending Review</p></div></div>
+      <div class="stat-card red"><div class="stat-icon" style="font-size:1.2rem;">⚠️</div><div class="stat-info"><h3 id="sc-conflict">0</h3><p>Conflicting Claims</p></div></div>
+      <div class="stat-card gold" id="sc-lr-card"><div class="stat-icon">📋</div><div class="stat-info"><h3 id="sc-lr">0</h3><p>Open Lost Reports</p></div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-toggle">
+      <button class="tab-btn active" id="tab-btn-claimed"  onclick="setTab('claimed')">✅ Claimed Items</button>
+      <button class="tab-btn"        id="tab-btn-pending"  onclick="setTab('pending')">⏳ Pending Review <span class="count-pill" id="pending-pill" style="display:none;"></span></button>
+      <button class="tab-btn"        id="tab-btn-lostlist" onclick="setTab('lostlist')">📋 Lost Reports <span class="count-pill" id="lr-pill" style="display:none;"></span></button>
+    </div>
+
+    <!-- ========== TAB: CLAIMED ITEMS ========== -->
+    <div id="tab-claimed">
+      <div class="table-container">
+        <div class="table-toolbar">
+          <div class="section-title">Successfully Claimed Items</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div class="search-bar">
+              <span>🔎</span>
+              <input type="text" id="search-claimed" placeholder="Search…" oninput="renderClaimedTable()" />
+            </div>
+            <select id="filter-cat-claimed" onchange="renderClaimedTable()" style="padding:8px 12px;border:2px solid #e0e0e0;border-radius:8px;font-family:Poppins,sans-serif;font-size:0.82rem;outline:none;">
+              <option value="">All Categories</option>
+              <option>Accessories</option><option>Books &amp; Supplies</option>
+              <option>Cash / Money</option><option>Clothing</option><option>Documents</option>
+              <option>Electronics</option><option>Food &amp; Drinks</option>
+              <option>Jewelry &amp; Valuables</option><option>Keys</option>
+              <option>Personal Items</option><option>Others</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>Item Name</th><th>Category</th><th>Location</th>
+                <th>Claimed By</th><th>ID Number</th><th>Date Claimed</th><th>Verified By</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="claimed-body"></tbody>
+          </table>
+        </div>
+        <div id="claimed-pagination" class="pagination"></div>
+      </div>
+    </div>
+
+    <!-- ========== TAB: PENDING REVIEW ========== -->
+    <div id="tab-pending" style="display:none;">
+
+      <!-- Non-official block -->
+      <div id="pending-noauth" style="display:none;background:rgba(139,0,0,0.05);border:1px solid rgba(139,0,0,0.15);border-radius:10px;padding:2rem;text-align:center;font-size:0.85rem;color:#7a0000;">
+        <div style="font-size:2.5rem;margin-bottom:8px;">🔒</div>
+        <strong>SFAC Officials Only</strong><br>The claim review queue is restricted to SFAC Officials.
+      </div>
+
+      <!-- Official panel -->
+      <div id="pending-official-panel" style="display:none;">
+
+        <!-- Conflict alert -->
+        <div id="conflict-notice" style="display:none;background:rgba(192,57,43,0.07);border:1px solid rgba(192,57,43,0.3);border-radius:10px;padding:12px 16px;margin-bottom:1.2rem;font-size:0.83rem;color:#7a0000;display:flex;align-items:flex-start;gap:10px;">
+          <span style="font-size:1.4rem;flex-shrink:0;">⚠️</span>
+          <span id="conflict-notice-text"></span>
+        </div>
+
+        <!-- How cross-reference works -->
+        <div style="background:rgba(52,152,219,0.06);border:1px solid rgba(52,152,219,0.2);border-radius:10px;padding:12px 16px;margin-bottom:1.2rem;font-size:0.82rem;color:#1a5276;display:flex;gap:10px;align-items:flex-start;">
+          <span style="font-size:1.3rem;flex-shrink:0;">🔍</span>
+          <span><strong>How cross-referencing works:</strong> Each claim request is matched against lost reports filed by students for the same category, location, and date. For cash items, the student's stated amount (recorded <em>before</em> they saw the found listing) is compared against the confidential record. A mismatch means a false claim.</span>
+        </div>
+
+        <div id="pending-list"></div>
+
+        <div id="pending-empty" style="display:none;">
+          <div class="empty-state" style="padding:3rem;background:white;border-radius:12px;box-shadow:var(--shadow);">
+            <div class="empty-icon">✅</div>
+            <h3>No pending requests</h3>
+            <p>All high-risk claims have been reviewed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== TAB: LOST REPORTS ========== -->
+    <div id="tab-lostlist" style="display:none;">
+
+      <!-- Non-official: show own reports only -->
+      <div id="lr-student-panel" style="display:none;">
+        <div style="background:rgba(52,152,219,0.07);border:1px solid rgba(52,152,219,0.25);border-radius:10px;padding:12px 16px;margin-bottom:1.2rem;font-size:0.82rem;color:#1a5276;display:flex;gap:10px;align-items:flex-start;">
+          <span style="font-size:1.3rem;flex-shrink:0;">📋</span>
+          <span>These are the lost reports you have filed. An SFAC Official will cross-check each one against found items. Once matched and verified, your report will be marked <strong>Resolved</strong>.</span>
+        </div>
+        <div id="lr-student-list"></div>
+        <div id="lr-student-empty" style="display:none;">
+          <div class="empty-state" style="padding:2.5rem;background:white;border-radius:12px;box-shadow:var(--shadow);">
+            <div class="empty-icon">📋</div>
+            <h3>No lost reports yet</h3>
+            <p>Go to the <a href="unclaimed.html" style="color:var(--sfac-red);">Not Claimed</a> page and click "File a Lost Report".</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Official: full lost reports management -->
+      <div id="lr-official-panel" style="display:none;">
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" id="lr-filter-btn-all"    onclick="setLRFilter('all')">All</button>
+            <button class="btn btn-sm btn-outline"  id="lr-filter-btn-open"   onclick="setLRFilter('open')">📋 Open</button>
+            <button class="btn btn-sm btn-outline"  id="lr-filter-btn-linked" onclick="setLRFilter('linked')">🔗 Linked</button>
+            <button class="btn btn-sm btn-outline"  id="lr-filter-btn-resolved" onclick="setLRFilter('resolved')">✅ Resolved</button>
+            <button class="btn btn-sm btn-outline"  id="lr-filter-btn-dismissed" onclick="setLRFilter('dismissed')">🚫 Dismissed</button>
+          </div>
+          <div class="search-bar">
+            <span>🔎</span>
+            <input type="text" id="lr-search" placeholder="Search reports…" oninput="renderLRTable()" />
+          </div>
+        </div>
+
+        <div class="table-container">
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Report ID</th><th>Reporter</th><th>ID No.</th><th>Role</th>
+                  <th>Category</th><th>Location</th><th>Date Lost</th>
+                  <th>Cash Details</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="lr-table-body"></tbody>
+            </table>
+          </div>
+          <div id="lr-pagination" class="pagination"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+
+  <div class="footer"><span>SFAC Lost &amp; Found Portal</span> · Saint Francis of Assisi College – Bacoor Campus</div>
+
+  <!-- ===== VIEW CLAIMED ITEM MODAL ===== -->
+  <div class="modal-overlay" id="view-modal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#27ae60,#1a6b3a);">
+        <h3>✅ Claimed Item Details</h3>
+        <button class="modal-close" onclick="closeModal('view-modal')">✕</button>
+      </div>
+      <div class="modal-body" id="view-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== APPROVE MODAL ===== -->
+  <div class="modal-overlay" id="approve-modal">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#1a6b3a,#27ae60);">
+        <h3>✅ Approve Claim Request</h3>
+        <button class="modal-close" onclick="closeModal('approve-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="approve-req-info" style="background:#f0faf4;border:1px solid rgba(39,174,96,0.3);border-radius:8px;padding:12px;margin-bottom:12px;font-size:0.84rem;"></div>
+        <div style="background:rgba(230,126,34,0.07);border:1px solid rgba(230,126,34,0.25);border-radius:8px;padding:10px;margin-bottom:12px;font-size:0.8rem;color:#7d3c00;">
+          ⚠️ Approving this will mark the item as <strong>claimed</strong> and <strong>auto-reject all other pending requests</strong> for the same item. This also resolves any matching lost report filed by this claimant.
+        </div>
+        <div class="form-group">
+          <label>Approval Note (optional)</label>
+          <textarea id="approve-note" rows="2" placeholder="e.g. Physical verification passed, ID matched." style="resize:vertical;"></textarea>
+        </div>
+        <div id="approve-error" style="color:#c0392b;font-size:0.8rem;margin-bottom:8px;display:none;"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button class="btn btn-outline" onclick="closeModal('approve-modal')">Cancel</button>
+          <button class="btn btn-green" onclick="confirmApprove()">✅ Approve &amp; Mark Claimed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== REJECT MODAL ===== -->
+  <div class="modal-overlay" id="reject-modal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#c0392b,#7a0000);">
+        <h3>❌ Reject Claim Request</h3>
+        <button class="modal-close" onclick="closeModal('reject-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="reject-req-info" style="background:#fdf0f0;border:1px solid rgba(192,57,43,0.3);border-radius:8px;padding:12px;margin-bottom:12px;font-size:0.84rem;"></div>
+        <div class="form-group">
+          <label>Reason for Rejection *</label>
+          <textarea id="reject-note" rows="2" placeholder="e.g. Stated amount did not match, ID not valid, inconsistent description." style="resize:vertical;"></textarea>
+        </div>
+        <div id="reject-error" style="color:#c0392b;font-size:0.8rem;margin-bottom:8px;display:none;"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button class="btn btn-outline" onclick="closeModal('reject-modal')">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmReject()">❌ Reject Request</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VIEW LOST REPORT MODAL ===== -->
+  <div class="modal-overlay" id="lr-view-modal">
+    <div class="modal" style="max-width:540px;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#1a5276,#2980b9);">
+        <h3>📋 Lost Report Details</h3>
+        <button class="modal-close" onclick="closeModal('lr-view-modal')">✕</button>
+      </div>
+      <div class="modal-body" id="lr-view-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== DISMISS LOST REPORT MODAL ===== -->
+  <div class="modal-overlay" id="lr-dismiss-modal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#636e72,#2d3436);">
+        <h3>🚫 Dismiss Lost Report</h3>
+        <button class="modal-close" onclick="closeModal('lr-dismiss-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="lr-dismiss-info" style="background:#f8f8f8;border:1px solid #eee;border-radius:8px;padding:12px;margin-bottom:12px;font-size:0.84rem;"></div>
+        <div class="form-group">
+          <label>Reason for Dismissal *</label>
+          <textarea id="lr-dismiss-note" rows="2" placeholder="e.g. Duplicate report, item not found matching description, reporter withdrew." style="resize:vertical;"></textarea>
+        </div>
+        <div id="lr-dismiss-error" style="color:#c0392b;font-size:0.8rem;margin-bottom:8px;display:none;"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button class="btn btn-outline" onclick="closeModal('lr-dismiss-modal')">Cancel</button>
+          <button class="btn" style="background:#636e72;color:white;" onclick="confirmDismissLR()">🚫 Dismiss Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container"></div>
+  <script src="js/app.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const session = SFAC_APP.requireAuth();
+    SFAC_APP.renderNavUser();
+    if (SFAC_APP.can('manageUsers')) document.getElementById('nav-admin-link').style.display = '';
+
+    const isOfficial = SFAC_APP.can('claimItem');
+    let currentTab    = 'claimed';
+    let claimedPage   = 1;
+    let lrPage        = 1;
+    let lrFilter      = 'all';
+    const PER_PAGE    = 10;
+    let activeReqId   = null;
+    let activeLRId    = null;
+
+    // ---- STATS ----
+    function refreshStats() {
+      const all     = SFAC_APP.getItems();
+      const pending = SFAC_APP.getAllPendingRequests();
+      const lrOpen  = SFAC_APP.getOpenLostReports();
+
+      const perItem = {};
+      pending.forEach(r => { perItem[r.itemId] = (perItem[r.itemId]||0)+1; });
+      const conflicts = Object.values(perItem).filter(c=>c>1).length;
+
+      document.getElementById('sc-claimed').textContent  = all.filter(i=>i.status==='claimed').length;
+      document.getElementById('sc-pending').textContent  = pending.length;
+      document.getElementById('sc-conflict').textContent = conflicts;
+      document.getElementById('sc-lr').textContent       = lrOpen.length;
+
+      // Tab pills
+      const pendingPill = document.getElementById('pending-pill');
+      if (pending.length) { pendingPill.textContent=pending.length; pendingPill.style.display=''; }
+      else pendingPill.style.display='none';
+
+      const lrPill = document.getElementById('lr-pill');
+      if (lrOpen.length) { lrPill.textContent=lrOpen.length; lrPill.style.display=''; }
+      else lrPill.style.display='none';
+
+      // Conflict banner
+      if (conflicts > 0 && currentTab==='pending') {
+        const n = document.getElementById('conflict-notice');
+        n.style.display='flex';
+        document.getElementById('conflict-notice-text').innerHTML =
+          `<strong>${conflicts} item${conflicts>1?'s have':' has'} conflicting claim requests</strong> — multiple people claim the same item. For cash, compare their stated amounts against the confidential record. Approve only the one whose details match.`;
+      } else {
+        document.getElementById('conflict-notice').style.display='none';
+      }
+    }
+
+    // ---- TAB SWITCHING ----
+    function setTab(tab) {
+      currentTab = tab;
+      ['claimed','pending','lostlist'].forEach(t => {
+        document.getElementById('tab-'+t).style.display     = t===tab ? '' : 'none';
+        document.getElementById('tab-btn-'+t).classList.toggle('active', t===tab);
+      });
+      if (tab==='pending')  renderPendingPanel();
+      if (tab==='lostlist') renderLostReportsPanel();
+      refreshStats();
+    }
+
+    // ---- CLAIMED TABLE ----
+    function getClaimedFiltered() {
+      const q   = document.getElementById('search-claimed').value.toLowerCase();
+      const cat = document.getElementById('filter-cat-claimed').value;
+      return SFAC_APP.getItems().filter(item => {
+        if (item.status!=='claimed') return false;
+        const mQ = !q || item.itemName.toLowerCase().includes(q) || (item.claimedBy||'').toLowerCase().includes(q) || item.id.toLowerCase().includes(q) || (item.claimantIdNumber||'').toLowerCase().includes(q);
+        return mQ && (!cat || item.category===cat);
+      }).reverse();
+    }
+
+    function renderClaimedTable() {
+      const items = getClaimedFiltered();
+      const start = (claimedPage-1)*PER_PAGE;
+      const tbody = document.getElementById('claimed-body');
+      if (!items.length) {
+        tbody.innerHTML=`<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">✅</div><h3>No claimed items yet</h3><p>Items appear here once marked as claimed by an SFAC Official</p></div></td></tr>`;
+        document.getElementById('claimed-pagination').innerHTML='';
+        return;
+      }
+      tbody.innerHTML = items.slice(start,start+PER_PAGE).map(item => {
+        const isCash = item.category==='Cash / Money';
+        let catCell  = `<span style="font-size:0.78rem;background:#f0f0f0;padding:2px 8px;border-radius:10px;">${item.category}</span>`;
+        if (isCash&&item.cashAmount) catCell+=` <span class="cash-tag">₱${Number(item.cashAmount).toLocaleString()}</span>`;
+        let actions = `<button class="btn btn-sm" style="background:#eee;border:none;cursor:pointer;border-radius:6px;" onclick="viewClaimedItem('${item.id}')">👁️ View</button>`;
+        if (SFAC_APP.can('unclaimItem')) actions+=` <button class="btn btn-orange btn-sm" onclick="unclaimItem('${item.id}')">↩️ Unclaim</button>`;
+        return `<tr>
+          <td><strong style="color:var(--claimed-green);font-size:0.82rem;">${item.id}</strong></td>
+          <td><strong>${item.itemName}</strong></td>
+          <td>${catCell}</td>
+          <td>📍 ${item.location}</td>
+          <td><strong style="color:var(--claimed-green);">👤 ${item.claimedBy||'—'}</strong></td>
+          <td style="font-size:0.8rem;font-family:monospace;">${item.claimantIdNumber||'<span style="color:#bbb;">—</span>'}</td>
+          <td>${SFAC_APP.formatDate(item.claimedDate)}</td>
+          <td style="font-size:0.78rem;color:#888;">${item.verifiedBy?'@'+item.verifiedBy:'—'}</td>
+          <td><div style="display:flex;gap:5px;">${actions}</div></td>
+        </tr>`;
+      }).join('');
+      // Pagination
+      const pages = Math.ceil(items.length/PER_PAGE);
+      const pel = document.getElementById('claimed-pagination');
+      if (pages<=1){pel.innerHTML='';return;}
+      let h='';
+      if(claimedPage>1) h+=`<button class="page-btn" onclick="goClaimedPage(${claimedPage-1})">‹</button>`;
+      for(let i=1;i<=pages;i++) h+=`<button class="page-btn ${i===claimedPage?'active':''}" onclick="goClaimedPage(${i})">${i}</button>`;
+      if(claimedPage<pages) h+=`<button class="page-btn" onclick="goClaimedPage(${claimedPage+1})">›</button>`;
+      pel.innerHTML=h;
+    }
+    function goClaimedPage(p){claimedPage=p;renderClaimedTable();}
+
+    function unclaimItem(id) {
+      if (!SFAC_APP.can('unclaimItem')) return;
+      if (!confirm('Remove the claim record? All pending requests for this item will also be cleared.')) return;
+      SFAC_APP.markUnclaimed(id);
+      renderClaimedTable(); refreshStats();
+      SFAC_APP.showToast('Item moved back to unclaimed.','warning');
+    }
+
+    function viewClaimedItem(id) {
+      const item  = SFAC_APP.getItems().find(i=>i.id===id);
+      const isCash= item.category==='Cash / Money';
+      const lrMatches = SFAC_APP.getLostReportsForItem(item);
+
+      let cashSection='';
+      if (isCash&&item.cashAmount) {
+        cashSection=`<div style="background:rgba(39,174,96,0.06);border:1px solid rgba(39,174,96,0.2);border-radius:8px;padding:10px;margin:8px 0;">
+          <div style="font-size:0.72rem;font-weight:700;color:#1a6b3a;text-transform:uppercase;margin-bottom:6px;">💵 Cash Record</div>
+          ${buildRow('Amount','₱'+Number(item.cashAmount).toLocaleString())}
+          ${buildRow('Denominations',item.cashDenominations||'—')}
+        </div>`;
+      }
+
+      let lrSection='';
+      if (lrMatches.length) {
+        lrSection=`<div style="background:rgba(52,152,219,0.06);border:1px solid rgba(52,152,219,0.25);border-radius:8px;padding:10px;margin:8px 0;">
+          <div style="font-size:0.72rem;font-weight:700;color:#2980b9;text-transform:uppercase;margin-bottom:6px;">📋 ${lrMatches.length} Matching Lost Report(s)</div>
+          ${lrMatches.map(r=>`
+            <div style="padding:5px 0;border-bottom:1px solid rgba(52,152,219,0.1);font-size:0.8rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <span><strong>${r.reporterName}</strong> · ${r.reporterIdNumber}</span>
+              ${SFAC_APP.getLostReportStatusBadge(r.status)}
+            </div>`).join('')}
+        </div>`;
+      }
+
+      document.getElementById('view-body').innerHTML=`
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:6px;">
+            <h2 style="font-size:1.1rem;color:var(--claimed-green);">${item.itemName}</h2>
+            ${SFAC_APP.getStatusBadge(item.status)}
+          </div>
+          ${buildRow('Item ID',item.id)}
+          ${buildRow('Category',item.category)}
+          ${buildRow('Location','📍 '+item.location)}
+          ${buildRow('Date Found',SFAC_APP.formatDate(item.foundDate))}
+          ${cashSection}
+          <div style="background:#f0faf4;border:1px solid rgba(39,174,96,0.25);border-radius:8px;padding:12px;margin:10px 0;">
+            <div style="font-size:0.72rem;font-weight:700;color:#27ae60;text-transform:uppercase;margin-bottom:8px;">🛡️ Claim Verification Record</div>
+            ${buildRow('Claimed By','👤 '+(item.claimedBy||'—'))}
+            ${buildRow('Date Claimed',SFAC_APP.formatDate(item.claimedDate))}
+            ${buildRow('Claimant ID No.',item.claimantIdNumber||'—')}
+            ${buildRow('Proof / Evidence',item.claimProof||'—')}
+            ${buildRow('Verified By',item.verifiedBy?'@'+item.verifiedBy:'—')}
+          </div>
+          ${lrSection}
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:1rem;">
+          ${SFAC_APP.can('unclaimItem')?`<button class="btn btn-orange" onclick="closeModal('view-modal');unclaimItem('${item.id}')">↩️ Unclaim</button>`:''}
+          <button class="btn btn-outline" onclick="closeModal('view-modal')">Close</button>
+        </div>`;
+      openModal('view-modal');
+    }
+
+    // ---- PENDING REVIEW PANEL ----
+    function renderPendingPanel() {
+      document.getElementById('pending-noauth').style.display    = isOfficial ? 'none' : '';
+      document.getElementById('pending-official-panel').style.display = isOfficial ? '' : 'none';
+      if (!isOfficial) return;
+
+      const pending = SFAC_APP.getAllPendingRequests();
+      const pendingListEl = document.getElementById('pending-list');
+      const emptyEl = document.getElementById('pending-empty');
+
+      if (!pending.length) {
+        pendingListEl.innerHTML='';
+        emptyEl.style.display='';
+        return;
+      }
+      emptyEl.style.display='none';
+
+      // Group by itemId
+      const grouped = {};
+      pending.forEach(r => { if(!grouped[r.itemId]) grouped[r.itemId]=[]; grouped[r.itemId].push(r); });
+
+      let html = '';
+      Object.entries(grouped).forEach(([itemId, reqs]) => {
+        const item     = SFAC_APP.getItems().find(i=>i.id===itemId);
+        const isConflict = reqs.length > 1;
+        const isCash   = item && item.category==='Cash / Money';
+        const lrMatches = item ? SFAC_APP.getLostReportsForItem(item) : [];
+
+        html += `<div class="req-group">
+          <div class="req-group-header">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:1.1rem;">📦</span>
+              <div>
+                <strong style="color:var(--sfac-red);">${item?item.itemName:itemId}</strong>
+                <span style="font-size:0.72rem;font-family:monospace;background:#eee;padding:2px 7px;border-radius:5px;margin-left:6px;">${itemId}</span>
+                ${isConflict?`<span style="margin-left:6px;background:rgba(192,57,43,0.1);color:#c0392b;border:1px solid rgba(192,57,43,0.25);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;">⚠️ ${reqs.length} Conflicting Claims</span>`:''}
+                ${isCash&&item.cashAmount?`<span class="cash-tag" style="margin-left:6px;">₱${Number(item.cashAmount).toLocaleString()} on record</span>`:''}
+              </div>
+            </div>
+            <span style="font-size:0.78rem;color:#888;">📍 ${item?item.location:'—'} · ${item?SFAC_APP.formatDate(item.foundDate):'—'}</span>
+          </div>`;
+
+        // ---- Cross-reference table (lost reports for this item) ----
+        if (lrMatches.length) {
+          html+=`<div style="padding:10px 18px;background:rgba(52,152,219,0.04);border-bottom:1px solid #eee;">
+            <div style="font-size:0.72rem;font-weight:700;color:#2980b9;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">📋 Lost Reports Filed for This Item (Cross-Reference)</div>
+            <table class="lr-xref-table">
+              <thead><tr><th>Report ID</th><th>Reporter</th><th>ID Number</th><th>Role</th>
+                ${isCash?'<th>States Amount</th><th>Denominations</th><th>Match?</th>':''}
+                <th>Status</th></tr></thead>
+              <tbody>
+                ${lrMatches.map(r=>{
+                  const amtMatch = isCash&&r.statedAmount&&item.cashAmount ? Number(r.statedAmount)===Number(item.cashAmount) : null;
+                  return `<tr>
+                    <td style="font-family:monospace;font-size:0.75rem;">${r.id}</td>
+                    <td><strong>${r.reporterName}</strong></td>
+                    <td style="font-family:monospace;">${r.reporterIdNumber}</td>
+                    <td>${r.reporterRole}</td>
+                    ${isCash?`
+                      <td><strong>₱${r.statedAmount?Number(r.statedAmount).toLocaleString():'—'}</strong></td>
+                      <td style="font-size:0.75rem;">${r.statedDenominations||'—'}</td>
+                      <td>${amtMatch===true?'<span class="match-yes">✅ Match</span>':amtMatch===false?'<span class="match-no">❌ Mismatch</span>':'<span style="color:#aaa;">—</span>'}</td>`:''}
+                    <td>${SFAC_APP.getLostReportStatusBadge(r.status)}</td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>`;
+        } else if (isCash) {
+          html+=`<div style="padding:8px 18px;background:rgba(230,126,34,0.04);border-bottom:1px solid #eee;font-size:0.8rem;color:#d35400;">
+            ⚠️ No lost reports filed for this cash item yet. The claimant may not have submitted one — compare their stated amount carefully against the record (₱${item?Number(item.cashAmount).toLocaleString():'—'}).
+          </div>`;
+        }
+
+        // ---- Claim request cards ----
+        reqs.forEach(req => {
+          const matchingLR = lrMatches.find(r=>r.reporterIdNumber===req.claimantIdNumber);
+          const cashMatchResult = isCash&&req.statedAmount&&item ? Number(req.statedAmount)===Number(item.cashAmount) : null;
+
+          html+=`<div class="req-card ${isConflict?'conflict-item':''}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span style="font-size:0.72rem;font-family:monospace;background:#f0f0f0;padding:2px 8px;border-radius:6px;">${req.id}</span>
+                <span style="font-size:0.77rem;color:#aaa;">Submitted ${SFAC_APP.formatDate(req.submittedAt)} by @${req.submittedBy}</span>
+                ${matchingLR?`<span class="lr-badge">📋 Lost report on file</span>`:`<span style="font-size:0.68rem;background:rgba(149,165,166,0.12);color:#888;border:1px solid rgba(149,165,166,0.3);padding:2px 8px;border-radius:10px;">No lost report</span>`}
+              </div>
+              ${SFAC_APP.getReqStatusBadge(req.status)}
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px 16px;font-size:0.82rem;margin-bottom:10px;">
+              <div><span style="color:#888;font-size:0.72rem;text-transform:uppercase;">Claimant</span><br><strong>👤 ${req.claimantName}</strong></div>
+              <div><span style="color:#888;font-size:0.72rem;text-transform:uppercase;">ID Number</span><br><strong style="font-family:monospace;">${req.claimantIdNumber}</strong></div>
+              <div><span style="color:#888;font-size:0.72rem;text-transform:uppercase;">ID Type</span><br>${req.claimantIdType}</div>
+              <div><span style="color:#888;font-size:0.72rem;text-transform:uppercase;">Processed By</span><br>@${req.submittedBy}</div>
+            </div>
+
+            ${isCash&&req.statedAmount?`
+              <div style="background:${cashMatchResult?'rgba(39,174,96,0.08)':'rgba(192,57,43,0.07)'};border:1px solid ${cashMatchResult?'rgba(39,174,96,0.3)':'rgba(192,57,43,0.3)'};border-radius:8px;padding:9px 13px;margin-bottom:10px;font-size:0.81rem;">
+                <div style="font-weight:700;color:${cashMatchResult?'#1a6b3a':'#c0392b'};margin-bottom:5px;">
+                  💵 Cash Verification: ${cashMatchResult?'✅ Amount Matches Record':'❌ Amount Does NOT Match Record'}
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+                  <div>Claimant states: <strong>₱${Number(req.statedAmount).toLocaleString()}</strong></div>
+                  <div>Claimant denominations: <strong>${req.statedDenominations||'—'}</strong></div>
+                  ${item?`<div>Record shows: <strong style="color:var(--sfac-red);">₱${Number(item.cashAmount).toLocaleString()}</strong></div>
+                  <div>Record denominations: <strong style="color:var(--sfac-red);">${item.cashDenominations||'—'}</strong></div>`:''}
+                </div>
+              </div>`:''}
+
+            <div style="background:#f9f9f9;border-radius:6px;padding:8px 10px;font-size:0.8rem;margin-bottom:10px;">
+              <strong style="color:#555;">Proof Stated:</strong> ${req.claimProof}
+            </div>
+
+            ${matchingLR?`
+              <div style="background:rgba(52,152,219,0.06);border:1px solid rgba(52,152,219,0.2);border-radius:6px;padding:8px 10px;font-size:0.8rem;margin-bottom:10px;">
+                <strong style="color:#2980b9;">📋 Lost Report Match (${matchingLR.id}):</strong>
+                Reporter filed "${matchingLR.lostItemDescription.substring(0,60)}…" on ${SFAC_APP.formatDate(matchingLR.submittedAt)} — <em>before seeing the found listing</em>.
+                ${isCash&&matchingLR.statedAmount?`<br>LR states: ₱${Number(matchingLR.statedAmount).toLocaleString()} — ${matchingLR.statedDenominations||'—'}
+                  <strong style="${Number(matchingLR.statedAmount)===Number(item.cashAmount)?'color:#27ae60':'color:#c0392b'}">
+                    ${Number(matchingLR.statedAmount)===Number(item.cashAmount)?'✅ Matches record':'❌ Mismatch with record'}
+                  </strong>`:''}
+              </div>`:''}
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-green btn-sm" onclick="openApproveModal('${req.id}')">✅ Approve</button>
+              <button class="btn btn-sm" style="background:#fde8e8;color:#c0392b;border:none;cursor:pointer;border-radius:6px;font-family:Poppins,sans-serif;font-weight:600;font-size:0.75rem;padding:5px 12px;" onclick="openRejectModal('${req.id}')">❌ Reject</button>
+            </div>
+          </div>`;
+        });
+
+        html += '</div>';
+      });
+
+      pendingListEl.innerHTML = html;
+    }
+
+    // ---- APPROVE / REJECT ----
+    function openApproveModal(reqId) {
+      activeReqId = reqId;
+      const req  = SFAC_APP.getClaimRequests().find(r=>r.id===reqId);
+      const item = SFAC_APP.getItems().find(i=>i.id===req.itemId);
+      const isCash = item&&item.category==='Cash / Money';
+      const amtMatch = isCash&&req.statedAmount&&item ? Number(req.statedAmount)===Number(item.cashAmount) : null;
+      document.getElementById('approve-req-info').innerHTML=`
+        <strong>📦 ${req.itemName}</strong> <span style="font-size:0.75rem;color:#888;">(${req.id})</span><br>
+        <span style="font-size:0.82rem;">Claimant: <strong>${req.claimantName}</strong> · ${req.claimantIdNumber} (${req.claimantIdType})</span>
+        ${isCash&&amtMatch!==null?`<br><span style="font-weight:700;color:${amtMatch?'#27ae60':'#c0392b'}">${amtMatch?'✅ Cash amount matches record':'⚠️ Cash amount MISMATCH — proceed with extreme caution'}</span>`:''}`;
+      document.getElementById('approve-note').value='';
+      document.getElementById('approve-error').style.display='none';
+      openModal('approve-modal');
+    }
+    function confirmApprove() {
+      const note = document.getElementById('approve-note').value.trim();
+      const ok   = SFAC_APP.approveClaimRequest(activeReqId, note||'Approved by official.');
+      if (!ok) { document.getElementById('approve-error').textContent='Failed to approve.'; document.getElementById('approve-error').style.display='block'; return; }
+      // Resolve matching lost report
+      const req  = SFAC_APP.getClaimRequests().find(r=>r.id===activeReqId);
+      const item = SFAC_APP.getItems().find(i=>i.id===req.itemId);
+      if (item) SFAC_APP.getLostReportsForItem(item).filter(r=>r.reporterIdNumber===req.claimantIdNumber).forEach(r=>SFAC_APP.resolveLostReport(r.id,'Item claimed and returned after official review.'));
+      closeModal('approve-modal');
+      renderClaimedTable(); renderPendingPanel(); refreshStats();
+      SFAC_APP.showToast('Claim approved! Item marked as claimed.','success');
+    }
+
+    function openRejectModal(reqId) {
+      activeReqId = reqId;
+      const req = SFAC_APP.getClaimRequests().find(r=>r.id===reqId);
+      document.getElementById('reject-req-info').innerHTML=`<strong>${req.itemName}</strong> · Claimant: <strong>${req.claimantName}</strong> (${req.claimantIdNumber})`;
+      document.getElementById('reject-note').value='';
+      document.getElementById('reject-error').style.display='none';
+      openModal('reject-modal');
+    }
+    function confirmReject() {
+      const note = document.getElementById('reject-note').value.trim();
+      if (!note) { document.getElementById('reject-error').textContent='⚠️ Reason is required.'; document.getElementById('reject-error').style.display='block'; return; }
+      SFAC_APP.rejectClaimRequest(activeReqId, note);
+      closeModal('reject-modal');
+      renderPendingPanel(); refreshStats();
+      SFAC_APP.showToast('Claim request rejected.','warning');
+    }
+
+    // ---- LOST REPORTS PANEL ----
+    function renderLostReportsPanel() {
+      if (!isOfficial) {
+        // Student/teacher — show their own reports only
+        document.getElementById('lr-student-panel').style.display='';
+        document.getElementById('lr-official-panel').style.display='none';
+        const reports = SFAC_APP.getMyLostReports();
+        const listEl  = document.getElementById('lr-student-list');
+        const emptyEl = document.getElementById('lr-student-empty');
+        if (!reports.length) { listEl.innerHTML=''; emptyEl.style.display=''; return; }
+        emptyEl.style.display='none';
+        listEl.innerHTML = reports.map(r=>`
+          <div style="background:white;border-radius:10px;border:1px solid rgba(52,152,219,0.2);padding:14px 18px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+              <div>
+                <strong>${r.lostItemDescription.substring(0,80)}${r.lostItemDescription.length>80?'…':''}</strong>
+                <div style="color:#888;font-size:0.78rem;margin-top:3px;">📍 ${r.lostLocation} · 📅 ${SFAC_APP.formatDate(r.lostDate)} · ${r.lostCategory}</div>
+                ${r.lostCategory==='Cash / Money'&&r.statedAmount?`<div style="font-size:0.78rem;color:#1a5276;margin-top:2px;">💵 You stated: ₱${Number(r.statedAmount).toLocaleString()} — ${r.statedDenominations||'—'}</div>`:''}
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                ${SFAC_APP.getLostReportStatusBadge(r.status)}
+                <span style="font-size:0.7rem;font-family:monospace;background:#eee;padding:2px 7px;border-radius:6px;">${r.id}</span>
+              </div>
+            </div>
+            ${r.reviewNote?`<div style="margin-top:6px;font-size:0.78rem;color:#888;font-style:italic;padding-top:6px;border-top:1px solid #f0f0f0;">📝 ${r.reviewNote}</div>`:''}
+          </div>`).join('');
+        return;
+      }
+
+      // Official — full management table
+      document.getElementById('lr-student-panel').style.display='none';
+      document.getElementById('lr-official-panel').style.display='';
+      renderLRTable();
+    }
+
+    function setLRFilter(f) {
+      lrFilter = f;
+      lrPage   = 1;
+      ['all','open','linked','resolved','dismissed'].forEach(k=>{
+        document.getElementById('lr-filter-btn-'+k).className = k===f ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-outline';
+      });
+      renderLRTable();
+    }
+
+    function renderLRTable() {
+      const q = (document.getElementById('lr-search').value||'').toLowerCase();
+      let reports = SFAC_APP.getLostReports().filter(r=>{
+        const mF = lrFilter==='all' || r.status===lrFilter;
+        const mQ = !q || r.reporterName.toLowerCase().includes(q) || r.reporterIdNumber.toLowerCase().includes(q) || r.lostItemDescription.toLowerCase().includes(q) || r.id.toLowerCase().includes(q);
+        return mF && mQ;
+      }).reverse();
+
+      const start = (lrPage-1)*PER_PAGE;
+      const tbody = document.getElementById('lr-table-body');
+      if (!reports.length) {
+        tbody.innerHTML=`<tr><td colspan="10"><div class="empty-state"><div class="empty-icon">📋</div><h3>No lost reports found</h3></div></td></tr>`;
+        document.getElementById('lr-pagination').innerHTML='';
+        return;
+      }
+
+      tbody.innerHTML = reports.slice(start,start+PER_PAGE).map(r=>{
+        const isCash  = r.lostCategory==='Cash / Money';
+        const linkedItem = r.linkedItemId ? SFAC_APP.getItems().find(i=>i.id===r.linkedItemId) : null;
+        const amtMatch   = isCash&&r.statedAmount&&linkedItem ? Number(r.statedAmount)===Number(linkedItem.cashAmount) : null;
+
+        let cashCell = '—';
+        if (isCash&&r.statedAmount) {
+          cashCell=`<div>₱${Number(r.statedAmount).toLocaleString()}</div><div style="font-size:0.72rem;color:#888;">${r.statedDenominations||'—'}</div>`;
+          if (amtMatch!==null) cashCell+=`<div style="font-weight:700;font-size:0.72rem;${amtMatch?'color:#27ae60':'color:#c0392b'}">${amtMatch?'✅ Match':'❌ Mismatch'}</div>`;
+        }
+
+        let actions=`<button class="btn btn-sm" style="background:#eee;border:none;cursor:pointer;border-radius:6px;" onclick="viewLostReport('${r.id}')">👁️</button>`;
+        if (r.status==='open'||r.status==='linked') {
+          actions+=` <button class="btn btn-sm" style="background:#fde8e8;color:#c0392b;border:none;cursor:pointer;border-radius:6px;font-family:Poppins,sans-serif;font-size:0.72rem;font-weight:600;padding:4px 10px;" onclick="openDismissLR('${r.id}')">🚫</button>`;
+        }
+        return `<tr>
+          <td style="font-family:monospace;font-size:0.78rem;">${r.id}</td>
+          <td><strong>${r.reporterName}</strong></td>
+          <td style="font-family:monospace;font-size:0.8rem;">${r.reporterIdNumber}</td>
+          <td>${SFAC_APP.getRoleBadge(r.reporterRole)}</td>
+          <td><span style="font-size:0.78rem;">${r.lostCategory}</span></td>
+          <td style="font-size:0.8rem;">📍 ${r.lostLocation}</td>
+          <td style="font-size:0.8rem;">${SFAC_APP.formatDate(r.lostDate)}</td>
+          <td>${cashCell}</td>
+          <td>${SFAC_APP.getLostReportStatusBadge(r.status)}</td>
+          <td><div style="display:flex;gap:4px;">${actions}</div></td>
+        </tr>`;
+      }).join('');
+
+      // Pagination
+      const pages = Math.ceil(reports.length/PER_PAGE);
+      const pel = document.getElementById('lr-pagination');
+      if (pages<=1){pel.innerHTML='';return;}
+      let h='';
+      if(lrPage>1) h+=`<button class="page-btn" onclick="goLRPage(${lrPage-1})">‹</button>`;
+      for(let i=1;i<=pages;i++) h+=`<button class="page-btn ${i===lrPage?'active':''}" onclick="goLRPage(${i})">${i}</button>`;
+      if(lrPage<pages) h+=`<button class="page-btn" onclick="goLRPage(${lrPage+1})">›</button>`;
+      pel.innerHTML=h;
+    }
+    function goLRPage(p){lrPage=p;renderLRTable();}
+
+    function viewLostReport(id) {
+      const r     = SFAC_APP.getLostReports().find(lr=>lr.id===id);
+      const isCash= r.lostCategory==='Cash / Money';
+      const linked= r.linkedItemId ? SFAC_APP.getItems().find(i=>i.id===r.linkedItemId) : null;
+      const amtMatch = isCash&&r.statedAmount&&linked ? Number(r.statedAmount)===Number(linked.cashAmount) : null;
+
+      document.getElementById('lr-view-body').innerHTML=`
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:6px;">
+            <h2 style="font-size:1.05rem;color:#2980b9;">Lost Report ${r.id}</h2>
+            ${SFAC_APP.getLostReportStatusBadge(r.status)}
+          </div>
+          ${buildRow('Reporter', r.reporterName)}
+          ${buildRow('ID Number', r.reporterIdNumber+' ('+r.reporterIdType+')')}
+          ${buildRow('Role', r.reporterRole)}
+          ${buildRow('Category', r.lostCategory)}
+          ${buildRow('Location', '📍 '+r.lostLocation)}
+          ${buildRow('Date Lost', SFAC_APP.formatDate(r.lostDate))}
+          ${buildRow('Description', r.lostItemDescription)}
+          ${buildRow('Submitted', SFAC_APP.formatDate(r.submittedAt))}
+          ${isCash&&r.statedAmount?`
+            <div style="background:rgba(52,152,219,0.07);border:1px solid rgba(52,152,219,0.25);border-radius:8px;padding:10px;margin:8px 0;">
+              <div style="font-size:0.72rem;font-weight:700;color:#2980b9;text-transform:uppercase;margin-bottom:6px;">💵 Cash Details Stated by Reporter</div>
+              ${buildRow('Amount Stated','₱'+Number(r.statedAmount).toLocaleString())}
+              ${buildRow('Denominations',r.statedDenominations||'—')}
+              ${linked?buildRow('Match vs Found Item', amtMatch?'<span style="color:#27ae60;font-weight:700;">✅ Matches record (₱'+Number(linked.cashAmount).toLocaleString()+')</span>':'<span style="color:#c0392b;font-weight:700;">❌ Does NOT match record (₱'+Number(linked.cashAmount).toLocaleString()+')</span>'):''}
+            </div>`:''}
+          ${r.reviewNote?buildRow('Review Note',r.reviewNote):''}
+          ${linked?buildRow('Linked Item','<strong>'+linked.itemName+'</strong> ('+linked.id+')'):''}
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:1rem;">
+          ${isOfficial&&(r.status==='open'||r.status==='linked')?`<button class="btn btn-sm" style="background:#fde8e8;color:#c0392b;border:none;cursor:pointer;border-radius:6px;font-family:Poppins,sans-serif;font-weight:600;padding:6px 14px;" onclick="closeModal('lr-view-modal');openDismissLR('${r.id}')">🚫 Dismiss</button>`:''}
+          <button class="btn btn-outline" onclick="closeModal('lr-view-modal')">Close</button>
+        </div>`;
+      openModal('lr-view-modal');
+    }
+
+    function openDismissLR(id) {
+      activeLRId = id;
+      const r = SFAC_APP.getLostReports().find(lr=>lr.id===id);
+      document.getElementById('lr-dismiss-info').innerHTML=`<strong>${r.lostItemDescription.substring(0,80)}</strong> · ${r.reporterName} (${r.reporterIdNumber})`;
+      document.getElementById('lr-dismiss-note').value='';
+      document.getElementById('lr-dismiss-error').style.display='none';
+      openModal('lr-dismiss-modal');
+    }
+    function confirmDismissLR() {
+      const note = document.getElementById('lr-dismiss-note').value.trim();
+      if (!note) { document.getElementById('lr-dismiss-error').textContent='⚠️ Reason required.'; document.getElementById('lr-dismiss-error').style.display='block'; return; }
+      SFAC_APP.dismissLostReport(activeLRId, note);
+      closeModal('lr-dismiss-modal');
+      renderLRTable(); refreshStats();
+      SFAC_APP.showToast('Lost report dismissed.','warning');
+    }
+
+    function buildRow(label,value){
+      return `<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #f0f0f0;">
+        <span style="font-weight:600;font-size:0.78rem;color:#888;min-width:130px;text-transform:uppercase;letter-spacing:0.5px;flex-shrink:0;">${label}</span>
+        <span style="font-size:0.85rem;color:#333;word-break:break-word;">${value}</span>
+      </div>`;
+    }
+
+    function openModal(id){document.getElementById(id).classList.add('show');}
+    function closeModal(id){document.getElementById(id).classList.remove('show');}
+    document.querySelectorAll('.modal-overlay').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show');});});
+
+    // Init
+    refreshStats();
+    renderClaimedTable();
+  </script>
+</body>
+</html>

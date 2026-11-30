@@ -1,0 +1,616 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burger Joy — Mobile Ordering</title>
+
+<style>
+:root {
+  --orange: #ff6b35;
+  --cream: #fff8ef;
+  --ink: #242323;
+  --muted: #78736e;
+  --green: #254d3c;
+  --line: #eee6dc;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f1eee9;
+  font-family: Arial, sans-serif;
+  color: var(--ink);
+}
+
+.phone {
+  max-width: 430px;
+  min-height: 100vh;
+  margin: auto;
+  background: var(--cream);
+  position: relative;
+  padding-bottom: 92px;
+  box-shadow: 0 0 40px #0001;
+  overflow: hidden;
+}
+
+.top {
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand img {
+  width: 125px;
+  height: 95px;
+  object-fit: contain;
+  display: block;
+}
+
+.avatar {
+  border: 0;
+  background: white;
+  border-radius: 14px;
+  width: 43px;
+  height: 43px;
+  font-size: 22px;
+}
+
+.hello { padding: 0 20px; }
+
+.hello small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hello h1 {
+  font-size: 28px;
+  line-height: 1.15;
+  margin: 5px 0 14px;
+}
+
+.search {
+  margin: 0 20px 18px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 13px 15px;
+  color: #9b948d;
+  font-size: 14px;
+}
+
+.search input {
+  border: none;
+  outline: none;
+  width: 90%;
+  font-size: 14px;
+  background: transparent;
+}
+
+.hero {
+  margin: 0 20px 20px;
+  background: var(--green);
+  border-radius: 22px;
+  min-height: 154px;
+  padding: 19px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero h2 {
+  font-size: 22px;
+  margin: 0 0 8px;
+  max-width: 200px;
+}
+
+.hero p {
+  font-size: 12px;
+  color: #e2eee6;
+}
+
+.hero button {
+  background: #ffcf67;
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.burgerart {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  font-size: 104px;
+}
+
+.section { padding: 0 20px; }
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 4px 0 12px;
+}
+
+.heading h3 { font-size: 19px; }
+
+.heading a {
+  font-size: 12px;
+  color: var(--orange);
+  text-decoration: none;
+}
+
+.categories {
+  display: flex;
+  gap: 9px;
+  overflow: auto;
+  padding-bottom: 5px;
+  margin-bottom: 17px;
+}
+
+.chip {
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 20px;
+  padding: 9px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.chip.active {
+  background: var(--orange);
+  color: white;
+  font-weight: bold;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.card {
+  background: white;
+  border-radius: 17px;
+  padding: 11px;
+}
+
+.food {
+  height: 115px;
+  border-radius: 12px;
+  background: #fff0df;
+  display: grid;
+  place-items: center;
+  font-size: 72px;
+  margin-bottom: 10px;
+}
+
+.card h4 {
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+
+.desc {
+  font-size: 11px;
+  color: var(--muted);
+  min-height: 27px;
+}
+
+.priceRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.price {
+  font-weight: bold;
+  font-size: 15px;
+}
+
+.add {
+  width: 31px;
+  height: 31px;
+  border: 0;
+  background: var(--orange);
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.bottom {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(430px, 100%);
+  padding: 12px 17px 17px;
+  background: white;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.cartlabel {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.carttotal {
+  font-size: 19px;
+  font-weight: bold;
+}
+
+.badge {
+  background: white;
+  color: var(--orange);
+  border-radius: 100px;
+  padding: 2px 7px;
+}
+
+.checkout {
+  background: var(--orange);
+  color: white;
+  border: 0;
+  border-radius: 13px;
+  padding: 13px 19px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #222;
+  color: white;
+  border-radius: 30px;
+  padding: 11px 16px;
+  opacity: 0;
+  transition: .25s;
+  z-index: 10;
+}
+
+.toast.show { opacity: 1; }
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #0007;
+  z-index: 5;
+  align-items: flex-end;
+}
+
+.modal.show { display: flex; }
+
+.sheet {
+  background: white;
+  width: 100%;
+  padding: 22px 20px 30px;
+  border-radius: 24px 24px 0 0;
+  max-height: 78vh;
+  overflow: auto;
+}
+
+.cartline {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+.empty {
+  color: #777;
+  padding: 20px 0;
+}
+
+.close {
+  float: right;
+  border: 0;
+  background: #f3f1ed;
+  padding: 8px 11px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.place {
+  width: 100%;
+  background: var(--green);
+  color: white;
+  border: 0;
+  padding: 14px;
+  border-radius: 12px;
+  font-weight: bold;
+  margin-top: 17px;
+  cursor: pointer;
+}
+
+@media (min-width: 431px) {
+  .bottom { position: absolute; }
+}
+</style>
+</head>
+
+<body>
+<div class="phone">
+
+  <!-- HEADER / LOGO -->
+  <div class="top">
+    <div class="brand">
+      <img src="c:\Users\ery\OneDrive\Documents\Pictures\Screenshots\Screenshot 2026-11-18 125712.png"
+           alt="Burger Joy — Taste the Happiness!">
+    </div>
+    <button class="avatar">👤</button>
+  </div>
+
+  <!-- GREETING -->
+  <div class="hello">
+    <small>Good day, burger lover 👋</small>
+    <h1>What are you<br>craving today?</h1>
+  </div>
+
+  <!-- SEARCH BAR -->
+  <div class="search">
+    🔎 &nbsp;
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="Search burgers, fries, drinks, sauces..."
+      oninput="searchMenu()"
+    >
+  </div>
+
+  <!-- PROMO BANNER -->
+  <div class="hero">
+    <h2>Big bites.<br>Happy vibes.</h2>
+    <p>Freshly grilled, made just for you.</p>
+    <button onclick="filterMenu('Burgers', document.querySelectorAll('.chip')[1])">
+      Explore menu →
+    </button>
+    <div class="burgerart">🍔</div>
+  </div>
+
+  <!-- MENU -->
+  <div class="section">
+    <div class="heading">
+      <h3>Our Menu</h3>
+      <a href="#" onclick="filterMenu('All');return false">See all</a>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="categories">
+      <button class="chip active" onclick="filterMenu('All',this)">All</button>
+      <button class="chip" onclick="filterMenu('Burgers',this)">🍔 Burgers</button>
+      <button class="chip" onclick="filterMenu('Fries',this)">🍟 Fries</button>
+      <button class="chip" onclick="filterMenu('Drinks',this)">🥤 Drinks</button>
+      <button class="chip" onclick="filterMenu('Sauces',this)">🥫 Sauces</button>
+    </div>
+
+    <!-- MENU ITEMS DISPLAY -->
+    <div class="grid" id="menu"></div>
+  </div>
+
+  <!-- CART BAR -->
+  <div class="bottom">
+    <div>
+      <div class="cartlabel">
+        Your cart <span class="badge" id="count">0</span>
+      </div>
+      <div class="carttotal" id="total">₱0.00</div>
+    </div>
+    <button class="checkout" onclick="openCart()">View Cart →</button>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">Added to cart!</div>
+
+  <!-- CART MODAL -->
+  <div class="modal" id="modal" onclick="closeCart(event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <button class="close" onclick="closeCart()">✕</button>
+      <h2>Your order 🛍️</h2>
+      <div id="cartitems"></div>
+      <button class="place" onclick="placeOrder()">Place Order</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// MENU ITEMS
+const items = [
+  {id:1,name:'Beef Burger',desc:'Classic beef patty in a soft bun',cat:'Burgers',price:120,emoji:'🍔'},
+  {id:2,name:'Chicken Burger',desc:'Chicken patty with fresh toppings',cat:'Burgers',price:115,emoji:'🍔'},
+  {id:3,name:'BBQ Burger',desc:'Burger with smoky BBQ flavor',cat:'Burgers',price:135,emoji:'🍔'},
+  {id:4,name:'Spicy Chicken Burger',desc:'Spicy chicken patty',cat:'Burgers',price:130,emoji:'🍔'},
+  {id:5,name:'Cheese Burger',desc:'Beef burger with cheese',cat:'Burgers',price:140,emoji:'🍔'},
+  {id:6,name:'Smash Burger',desc:'Thin smashed beef patty',cat:'Burgers',price:150,emoji:'🍔'},
+  {id:7,name:'Bacon Burger',desc:'Burger topped with bacon',cat:'Burgers',price:155,emoji:'🍔'},
+  {id:8,name:'Bacon Cheese Burger',desc:'Bacon, cheese, and beef patty',cat:'Burgers',price:170,emoji:'🍔'},
+
+  {id:9,name:'Cheese Fries',desc:'Fries topped with cheese',cat:'Fries',price:85,emoji:'🍟'},
+  {id:10,name:'Sour Cream Fries',desc:'Fries with sour cream flavor',cat:'Fries',price:85,emoji:'🍟'},
+  {id:11,name:'Curly Fries',desc:'Crispy curly-cut fries',cat:'Fries',price:90,emoji:'🍟'},
+
+  {id:12,name:'Iced Tea',desc:'Refreshing iced tea',cat:'Drinks',price:45,emoji:'🧋'},
+  {id:13,name:'Royal',desc:'Orange soda',cat:'Drinks',price:45,emoji:'🥤'},
+  {id:14,name:'Cola',desc:'Classic cola drink',cat:'Drinks',price:45,emoji:'🥤'},
+  {id:15,name:'Sprite',desc:'Lemon-lime soda',cat:'Drinks',price:45,emoji:'🥤'},
+
+  {id:16,name:'Mayo',desc:'Creamy mayonnaise sauce',cat:'Sauces',price:10,emoji:'🥫'},
+  {id:17,name:'Ketchup',desc:'Classic tomato ketchup',cat:'Sauces',price:10,emoji:'🥫'},
+  {id:18,name:'Mustard',desc:'Tangy mustard sauce',cat:'Sauces',price:10,emoji:'🥫'},
+  {id:19,name:'BBQ Sauce',desc:'Smoky BBQ sauce',cat:'Sauces',price:10,emoji:'🥫'},
+  {id:20,name:'Cheese Sauce',desc:'Creamy cheese sauce',cat:'Sauces',price:15,emoji:'🧀'}
+];
+
+// CART
+let cart = {};
+let activeCategory = 'All';
+let searchTerm = '';
+
+// DISPLAY MENU
+function render() {
+  const menu = document.getElementById('menu');
+  menu.innerHTML = '';
+
+  const filteredItems = items.filter(item => {
+    const matchesCategory =
+      activeCategory === 'All' || item.cat === activeCategory;
+
+    const matchesSearch =
+      item.name.toLowerCase().includes(searchTerm) ||
+      item.desc.toLowerCase().includes(searchTerm) ||
+      item.cat.toLowerCase().includes(searchTerm);
+
+    return matchesCategory && matchesSearch;
+  });
+
+  if (filteredItems.length === 0) {
+    menu.innerHTML = '<p class="empty">No menu items found.</p>';
+    return;
+  }
+
+  filteredItems.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    card.innerHTML = `
+      <div class="food">${item.emoji}</div>
+      <h4>${item.name}</h4>
+      <p class="desc">${item.desc}</p>
+      <div class="priceRow">
+        <span class="price">₱${item.price.toFixed(2)}</span>
+        <button class="add" onclick="add(${item.id})">+</button>
+      </div>
+    `;
+
+    menu.appendChild(card);
+  });
+}
+
+// FILTER MENU
+function filterMenu(category, element) {
+  activeCategory = category;
+  searchTerm = '';
+  document.getElementById('searchInput').value = '';
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.classList.remove('active');
+  });
+
+  if (element) {
+    element.classList.add('active');
+  } else if (category === 'All') {
+    document.querySelector('.chip').classList.add('active');
+  } else {
+    document.querySelectorAll('.chip').forEach(chip => {
+      if (chip.textContent.includes(category)) {
+        chip.classList.add('active');
+      }
+    });
+  }
+
+  render();
+}
+
+// SEARCH MENU
+function searchMenu() {
+  searchTerm = document
+    .getElementById('searchInput')
+    .value
+    .toLowerCase()
+    .trim();
+
+  render();
+}
+
+// ADD TO CART
+function add(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  updateCart();
+
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+
+  setTimeout(() => toast.classList.remove('show'), 900);
+}
+
+// UPDATE CART TOTAL
+function updateCart() {
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+
+  const total = items.reduce((sum, item) => {
+    return sum + item.price * (cart[item.id] || 0);
+  }, 0);
+
+  document.getElementById('count').textContent = count;
+  document.getElementById('total').textContent = '₱' + total.toFixed(2);
+}
+
+// OPEN CART
+function openCart() {
+  const area = document.getElementById('cartitems');
+  const chosen = items.filter(item => cart[item.id]);
+
+  if (!chosen.length) {
+    area.innerHTML = `
+      <div class="empty">
+        Your cart is empty. Add something tasty first!
+      </div>
+    `;
+  } else {
+    area.innerHTML = chosen.map(item => `
+      <div class="cartline">
+        <span>${item.emoji} ${item.name} × ${cart[item.id]}</span>
+        <strong>₱${(item.price * cart[item.id]).toFixed(2)}</strong>
+      </div>
+    `).join('') + `
+      <div class="cartline">
+        <strong>Total</strong>
+        <strong>${document.getElementById('total').textContent}</strong>
+      </div>
+    `;
+  }
+
+  document.getElementById('modal').classList.add('show');
+}
+
+// CLOSE CART
+function closeCart(event) {
+  if (!event || event.target.id === 'modal') {
+    document.getElementById('modal').classList.remove('show');
+  }
+}
+
+// PLACE ORDER
+function placeOrder() {
+  if (!Object.keys(cart).length) {
+    alert('Your cart is empty!');
+    return;
+  }
+
+  alert('Thank you! Your sample order has been placed.');
+
+  cart = {};
+  updateCart();
+  closeCart();
+}
+
+// START APP
+render();
+</script>
+
+</body>
+</html>

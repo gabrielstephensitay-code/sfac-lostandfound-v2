@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SFAC L&F" />
+  <meta name="theme-color" content="#8B0000" />
+  <meta name="description" content="SFAC Bacoor Campus Lost & Found Portal" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <title>SFAC Lost & Found – Security Verification</title>
+  <link rel="stylesheet" href="css/login.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+<body>
+
+  <div class="auth-wrapper">
+
+    <!-- Logo Header -->
+    <div class="auth-logo">
+      <div class="logo-emblem">
+        <div class="logo-emblem-inner">
+          <div class="logo-text">SFAC</div>
+          <div class="logo-year">EST. 1981</div>
+        </div>
+      </div>
+      <h1>Saint Francis of Assisi College</h1>
+      <p>Lost &amp; Found Portal — Bacoor Campus</p>
+    </div>
+
+    <!-- Auth Card -->
+    <div class="auth-card">
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">🔐 Sign In</button>
+        <button class="tab-btn" onclick="switchTab('register')">📝 Register</button>
+      </div>
+
+      <div class="auth-form-container">
+
+        <!-- ===== LOGIN PANE ===== -->
+        <div class="auth-pane active" id="pane-login">
+          <div class="auth-form-title">Welcome Back!</div>
+          <div class="auth-form-subtitle">Enter your credentials to access the portal</div>
+
+          <!-- Slot Status -->
+          <div class="slots-display" id="login-slots">
+            <div class="slot-item">
+              <div class="slot-count" id="slot-student">—</div>
+              <div class="slot-label">Students</div>
+              <div class="slot-max">/ 100</div>
+            </div>
+            <div class="slot-item">
+              <div class="slot-count" id="slot-teacher">—</div>
+              <div class="slot-label">Teachers</div>
+              <div class="slot-max">/ 100</div>
+            </div>
+            <div class="slot-item">
+              <div class="slot-count" id="slot-official">—</div>
+              <div class="slot-label">Officials</div>
+              <div class="slot-max">/ 100</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Username</label>
+            <div class="input-wrapper">
+              <span class="input-icon">👤</span>
+              <input type="text" id="login-username" placeholder="Enter your username" autocomplete="username" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Password</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" />
+              <button class="toggle-pw" type="button" onclick="togglePw('login-password', this)">👁️</button>
+            </div>
+          </div>
+
+          <button class="btn-auth" onclick="doLogin()" id="btn-login">
+            Sign In to Portal
+          </button>
+
+          <div class="error-msg" id="login-error">
+            <span>⚠️</span><span id="login-error-text"></span>
+          </div>
+
+          <div class="auth-divider">Default Demo Credentials</div>
+          <div style="font-size:0.73rem; color:#888; background:#f9f9f9; padding:10px; border-radius:8px; line-height:1.8;">
+            🎓 Student: <strong>student01</strong> / <strong>sfac2024</strong><br>
+            📚 Teacher: <strong>teacher01</strong> / <strong>sfac2024</strong><br>
+            🏛️ Official: <strong>official01</strong> / <strong>sfac2024</strong>
+          </div>
+        </div>
+
+        <!-- ===== REGISTER PANE ===== -->
+        <div class="auth-pane" id="pane-register">
+          <div class="auth-form-title">Create Account</div>
+          <div class="auth-form-subtitle">Registration is limited to authorized SFAC members only</div>
+
+          <!-- Remaining Slots -->
+          <div class="limit-info">
+            <span>📊 Remaining Slots</span>
+            <span id="reg-slots-display">Loading…</span>
+          </div>
+
+          <div class="form-group">
+            <label>Full Name</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🪪</span>
+              <input type="text" id="reg-name" placeholder="Enter your full name" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Username</label>
+            <div class="input-wrapper">
+              <span class="input-icon">👤</span>
+              <input type="text" id="reg-username" placeholder="Choose a username" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Password</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="reg-password" placeholder="Create a password" autocomplete="new-password" />
+              <button class="toggle-pw" type="button" onclick="togglePw('reg-password', this)">👁️</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔑</span>
+              <input type="password" id="reg-confirm" placeholder="Repeat your password" />
+            </div>
+          </div>
+
+          <!-- Role Selection -->
+          <div class="role-select-group">
+            <label style="font-size:0.75rem;font-weight:700;color:#444;text-transform:uppercase;letter-spacing:0.5px;display:block;margin-bottom:6px;">Select Your Role</label>
+            <div class="role-options">
+              <div class="role-option">
+                <input type="radio" name="reg-role" id="role-student" value="student" checked />
+                <label for="role-student">
+                  <span class="role-emoji">🎓</span>Student
+                </label>
+              </div>
+              <div class="role-option">
+                <input type="radio" name="reg-role" id="role-teacher" value="teacher" />
+                <label for="role-teacher">
+                  <span class="role-emoji">📚</span>Teacher
+                </label>
+              </div>
+              <div class="role-option">
+                <input type="radio" name="reg-role" id="role-official" value="official" />
+                <label for="role-official">
+                  <span class="role-emoji">🏛️</span>Official
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn-auth" onclick="doRegister()" id="btn-register">
+            Create Account
+          </button>
+
+          <div class="error-msg" id="reg-error">
+            <span>⚠️</span><span id="reg-error-text"></span>
+          </div>
+          <div class="success-msg" id="reg-success">
+            <span>✅</span><span id="reg-success-text"></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="auth-footer-note">
+      <span>SFAC Lost &amp; Found Portal</span> — Authorized Personnel Only<br>
+      Saint Francis of Assisi College · Bacoor Campus · (046) 501 1135
+    </div>
+
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    // Register service worker on login page too
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
+    // Redirect if already logged in
+    if (SFAC_APP.getSession()) {
+      window.location.href = 'home.html';
+    }
+
+    function updateSlots() {
+      const counts = SFAC_APP.getRoleCounts();
+      // Login page slot counts
+      document.getElementById('slot-student').textContent = counts.student;
+      document.getElementById('slot-teacher').textContent = counts.teacher;
+      document.getElementById('slot-official').textContent = counts.official;
+      // Register page remaining
+      const rem = {
+        student: SFAC_APP.getRemainingSlots('student'),
+        teacher: SFAC_APP.getRemainingSlots('teacher'),
+        official: SFAC_APP.getRemainingSlots('official'),
+      };
+      document.getElementById('reg-slots-display').textContent =
+        `Students: ${rem.student} | Teachers: ${rem.teacher} | Officials: ${rem.official}`;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'));
+      });
+      document.getElementById('pane-login').classList.toggle('active', tab === 'login');
+      document.getElementById('pane-register').classList.toggle('active', tab === 'register');
+      clearMessages();
+      updateSlots();
+    }
+
+    function clearMessages() {
+      ['login-error', 'reg-error', 'reg-success'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('show');
+      });
+    }
+
+    function togglePw(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
+      else { input.type = 'password'; btn.textContent = '👁️'; }
+    }
+
+    function doLogin() {
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      if (!username || !password) {
+        showError('login', 'Please fill in both username and password.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-login');
+      btn.innerHTML = '<span class="spinner"></span> Verifying…';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        const result = SFAC_APP.login(username, password);
+        if (result.success) {
+          btn.innerHTML = '✅ Access Granted! Redirecting…';
+          setTimeout(() => { window.location.href = 'home.html'; }, 800);
+        } else {
+          showError('login', result.message);
+          btn.innerHTML = 'Sign In to Portal';
+          btn.disabled = false;
+        }
+      }, 600);
+    }
+
+    function doRegister() {
+      const name = document.getElementById('reg-name').value.trim();
+      const username = document.getElementById('reg-username').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const confirm = document.getElementById('reg-confirm').value;
+      const role = document.querySelector('input[name="reg-role"]:checked').value;
+
+      clearMessages();
+
+      if (!name || !username || !password || !confirm) {
+        showError('reg', 'All fields are required.');
+        return;
+      }
+      if (username.length < 4) {
+        showError('reg', 'Username must be at least 4 characters.');
+        return;
+      }
+      if (password.length < 6) {
+        showError('reg', 'Password must be at least 6 characters.');
+        return;
+      }
+      if (password !== confirm) {
+        showError('reg', 'Passwords do not match.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-register');
+      btn.innerHTML = '<span class="spinner"></span> Registering…';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        const result = SFAC_APP.register({ name, username, password, role });
+        if (result.success) {
+          document.getElementById('reg-success-text').textContent = `Account created! Welcome, ${result.user.name}. You can now sign in.`;
+          document.getElementById('reg-success').classList.add('show');
+          // Clear form
+          ['reg-name','reg-username','reg-password','reg-confirm'].forEach(id => {
+            document.getElementById(id).value = '';
+          });
+          updateSlots();
+          setTimeout(() => switchTab('login'), 2000);
+        } else {
+          showError('reg', result.message);
+        }
+        btn.innerHTML = 'Create Account';
+        btn.disabled = false;
+      }, 600);
+    }
+
+    function showError(form, msg) {
+      if (form === 'login') {
+        document.getElementById('login-error-text').textContent = msg;
+        document.getElementById('login-error').classList.add('show');
+      } else {
+        document.getElementById('reg-error-text').textContent = msg;
+        document.getElementById('reg-error').classList.add('show');
+      }
+    }
+
+    // Allow Enter key to submit
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        const loginActive = document.getElementById('pane-login').classList.contains('active');
+        if (loginActive) doLogin();
+        else doRegister();
+      }
+    });
+
+    updateSlots();
+  </script>
+</body>
+</html>

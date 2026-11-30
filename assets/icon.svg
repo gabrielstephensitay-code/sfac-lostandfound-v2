@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="80" fill="#8B0000"/>
+  <!-- Gold ring border -->
+  <circle cx="256" cy="230" r="150" fill="none" stroke="#C9A84C" stroke-width="12"/>
+  <circle cx="256" cy="230" r="130" fill="none" stroke="#C9A84C" stroke-width="4"/>
+  <!-- SFAC letters -->
+  <text x="256" y="210" font-family="Arial,sans-serif" font-size="72" font-weight="900" fill="white" text-anchor="middle" dominant-baseline="middle">SFAC</text>
+  <text x="256" y="270" font-family="Arial,sans-serif" font-size="22" font-weight="600" fill="#C9A84C" text-anchor="middle" dominant-baseline="middle" letter-spacing="3">LOST &amp; FOUND</text>
+  <!-- Year -->
+  <text x="256" y="318" font-family="Arial,sans-serif" font-size="18" fill="rgba(255,255,255,0.6)" text-anchor="middle" dominant-baseline="middle">EST. 1981</text>
+  <!-- Bottom label -->
+  <rect x="80" y="400" width="352" height="60" rx="12" fill="rgba(201,168,76,0.2)" stroke="#C9A84C" stroke-width="2"/>
+  <text x="256" y="430" font-family="Arial,sans-serif" font-size="20" fill="white" text-anchor="middle" dominant-baseline="middle" font-weight="600">BACOOR CAMPUS</text>
+</svg>

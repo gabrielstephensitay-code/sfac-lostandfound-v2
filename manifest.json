@@ -1,0 +1,42 @@
+{
+  "name": "SFAC Lost & Found",
+  "short_name": "SFAC L&F",
+  "description": "Saint Francis of Assisi College – Bacoor Campus Lost & Found Portal",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#8B0000",
+  "theme_color": "#8B0000",
+  "scope": "./",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["education", "utilities"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Lost & Found",
+      "short_name": "Items",
+      "url": "./lostandfound.html",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Not Claimed",
+      "short_name": "Unclaimed",
+      "url": "./unclaimed.html",
+      "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

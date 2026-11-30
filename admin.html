@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SFAC L&F" />
+  <meta name="theme-color" content="#8B0000" />
+  <meta name="description" content="SFAC Bacoor Campus Lost & Found Portal" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <title>SFAC Lost & Found – Manage Users</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="home.html" class="navbar-brand">
+      <div class="logo-circle">SFAC</div>
+      <div class="brand-text">
+        <span class="brand-title">SFAC Lost &amp; Found</span>
+        <span class="brand-sub">Bacoor Campus</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="home.html" data-page="home">🏠 Home</a></li>
+      <li><a href="lostandfound.html" data-page="laf">🔍 Lost &amp; Found</a></li>
+      <li><a href="claimed.html" data-page="claimed">✅ Claimed</a></li>
+      <li><a href="unclaimed.html" data-page="unclaimed">🕐 Not Claimed</a></li>
+      <li><a href="admin.html" data-page="admin" class="active">⚙️ Manage Users</a></li>
+    </ul>
+    <div class="nav-user">
+      <span class="user-badge" id="nav-user-role">—</span>
+      <span style="color:rgba(255,255,255,0.8);font-size:0.82rem;" id="nav-user-name">—</span>
+      <button class="btn-logout" onclick="SFAC_APP.logout()">🚪 Logout</button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero-banner">
+    <h1>⚙️ <span>User</span> Management</h1>
+    <div class="gold-divider"></div>
+    <p>Manage registered SFAC members — Officials Only</p>
+  </div>
+
+  <div class="main-content">
+
+    <!-- Official-only notice -->
+    <div style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.4);border-radius:10px;padding:12px 16px;margin-bottom:1.5rem;font-size:0.82rem;color:#7a5c00;display:flex;align-items:center;gap:10px;">
+      <span style="font-size:1.3rem;">🏛️</span>
+      <span>This page is restricted to <strong>SFAC Officials</strong> only. You have full control over registered user accounts.</span>
+    </div>
+
+    <!-- Capacity Gauges -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;margin-bottom:1.5rem;">
+      <div style="background:white;border-radius:12px;padding:1.4rem;box-shadow:var(--shadow);border-top:4px solid var(--sfac-red);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.8rem;">🎓</span>
+            <div>
+              <div style="font-weight:700;font-size:0.95rem;">Students</div>
+              <div style="font-size:0.72rem;color:#aaa;">Max: 100 slots</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.8rem;font-weight:800;color:var(--sfac-red);line-height:1;" id="count-student">0</div>
+            <div style="font-size:0.7rem;color:#aaa;">registered</div>
+          </div>
+        </div>
+        <div style="background:#eee;border-radius:20px;height:10px;overflow:hidden;">
+          <div id="bar-student" style="height:100%;background:linear-gradient(90deg,var(--sfac-red),#c0392b);border-radius:20px;transition:width 0.6s;width:0%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#aaa;margin-top:5px;">
+          <span id="remaining-student">100 slots remaining</span>
+          <span id="pct-student">0%</span>
+        </div>
+      </div>
+      <div style="background:white;border-radius:12px;padding:1.4rem;box-shadow:var(--shadow);border-top:4px solid var(--sfac-gold);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.8rem;">📚</span>
+            <div>
+              <div style="font-weight:700;font-size:0.95rem;">Teachers</div>
+              <div style="font-size:0.72rem;color:#aaa;">Max: 100 slots</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.8rem;font-weight:800;color:#8a6c00;line-height:1;" id="count-teacher">0</div>
+            <div style="font-size:0.7rem;color:#aaa;">registered</div>
+          </div>
+        </div>
+        <div style="background:#eee;border-radius:20px;height:10px;overflow:hidden;">
+          <div id="bar-teacher" style="height:100%;background:linear-gradient(90deg,var(--sfac-gold),#e0a800);border-radius:20px;transition:width 0.6s;width:0%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#aaa;margin-top:5px;">
+          <span id="remaining-teacher">100 slots remaining</span>
+          <span id="pct-teacher">0%</span>
+        </div>
+      </div>
+      <div style="background:white;border-radius:12px;padding:1.4rem;box-shadow:var(--shadow);border-top:4px solid #34495e;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.8rem;">🏛️</span>
+            <div>
+              <div style="font-weight:700;font-size:0.95rem;">Officials</div>
+              <div style="font-size:0.72rem;color:#aaa;">Max: 100 slots</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.8rem;font-weight:800;color:#34495e;line-height:1;" id="count-official">0</div>
+            <div style="font-size:0.7rem;color:#aaa;">registered</div>
+          </div>
+        </div>
+        <div style="background:#eee;border-radius:20px;height:10px;overflow:hidden;">
+          <div id="bar-official" style="height:100%;background:linear-gradient(90deg,#34495e,#2c3e50);border-radius:20px;transition:width 0.6s;width:0%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:#aaa;margin-top:5px;">
+          <span id="remaining-official">100 slots remaining</span>
+          <span id="pct-official">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Role filter tabs -->
+    <div style="display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap;">
+      <button class="btn btn-primary" id="tab-all" onclick="setTab('all')">👥 All Users</button>
+      <button class="btn btn-outline" id="tab-student" onclick="setTab('student')">🎓 Students</button>
+      <button class="btn btn-outline" id="tab-teacher" onclick="setTab('teacher')">📚 Teachers</button>
+      <button class="btn btn-outline" id="tab-official" onclick="setTab('official')">🏛️ Officials</button>
+    </div>
+
+    <!-- Users Table -->
+    <div class="table-container">
+      <div class="table-toolbar">
+        <div class="section-title" id="table-title">All Registered Users</div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="search-bar">
+            <span>🔎</span>
+            <input type="text" id="search-input" placeholder="Search users…" oninput="renderTable()" />
+          </div>
+        </div>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Full Name</th>
+              <th>Username</th>
+              <th>Role</th>
+              <th>Permissions</th>
+              <th>Date Registered</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-body">
+            <tr><td colspan="7" style="text-align:center;padding:2rem;color:#aaa;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="pagination" class="pagination"></div>
+    </div>
+
+    <!-- Policy info -->
+    <div style="margin-top:1.2rem;background:rgba(139,0,0,0.05);border:1px solid rgba(139,0,0,0.15);border-radius:10px;padding:14px 18px;font-size:0.82rem;color:var(--sfac-red);display:flex;align-items:flex-start;gap:10px;">
+      <span style="font-size:1.3rem;">ℹ️</span>
+      <div>
+        <strong>Permission Levels:</strong><br>
+        🎓 <strong>Students</strong> — View only. Can browse lost &amp; found, claimed, and unclaimed items.<br>
+        📚 <strong>Teachers</strong> — Can view all pages and report new found items.<br>
+        🏛️ <strong>Officials</strong> — Full control. Can report items, verify &amp; mark claims with proof, unclaim, delete records, and manage users.<br><br>
+        <strong>User Limit:</strong> Maximum <strong>100 Students</strong>, <strong>100 Teachers</strong>, and <strong>100 Officials</strong> per role.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <span>SFAC Lost &amp; Found Portal</span> · Saint Francis of Assisi College – Bacoor Campus
+  </div>
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal">
+      <div class="modal-header" style="background:linear-gradient(135deg,#c0392b,#7a0000);">
+        <h3>⚠️ Remove User Account</h3>
+        <button class="modal-close" onclick="closeModal('delete-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="text-align:center;padding:1rem 0;">
+          <div style="font-size:3rem;margin-bottom:10px;">🗑️</div>
+          <p style="font-size:0.9rem;color:#444;margin-bottom:6px;">You are about to remove:</p>
+          <p style="font-size:1rem;font-weight:700;color:var(--sfac-red);" id="delete-user-name"></p>
+          <p id="delete-user-role" style="font-size:0.82rem;color:#888;margin-top:4px;"></p>
+          <p style="font-size:0.8rem;color:#aaa;margin-top:10px;">This action cannot be undone. The user will no longer be able to log in.</p>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-top:1rem;">
+          <button class="btn btn-outline" onclick="closeModal('delete-modal')">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmDelete()">🗑️ Remove User</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container"></div>
+
+  <script src="js/app.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    // ---- OFFICIALS ONLY — hard gate ----
+    const session = SFAC_APP.requireRole('official');
+    SFAC_APP.renderNavUser();
+
+    const rolePerms = {
+      student: 'View only',
+      teacher: 'View + Report items',
+      official: 'Full control',
+    };
+
+    let currentTab = 'all';
+    let currentPage = 1;
+    const PER_PAGE = 15;
+    let deleteTargetId = null;
+
+    function updateCapacity() {
+      const counts = SFAC_APP.getRoleCounts();
+      ['student', 'teacher', 'official'].forEach(role => {
+        const c = counts[role] || 0;
+        const pct = Math.round((c / 100) * 100);
+        const rem = 100 - c;
+        document.getElementById(`count-${role}`).textContent = c;
+        document.getElementById(`remaining-${role}`).textContent = `${rem} slot${rem !== 1 ? 's' : ''} remaining`;
+        document.getElementById(`pct-${role}`).textContent = pct + '%';
+        setTimeout(() => { document.getElementById(`bar-${role}`).style.width = pct + '%'; }, 300);
+      });
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      currentPage = 1;
+      const titles = { all: 'All Registered Users', student: '🎓 Students', teacher: '📚 Teachers', official: '🏛️ Officials' };
+      document.getElementById('table-title').textContent = titles[tab];
+      document.querySelectorAll('[id^="tab-"]').forEach(btn => btn.className = 'btn btn-outline');
+      document.getElementById('tab-' + tab).className = 'btn btn-primary';
+      renderTable();
+    }
+
+    function getFiltered() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      return SFAC_APP.getUsers().filter(u => {
+        const matchRole = currentTab === 'all' || u.role === currentTab;
+        const matchQ = !q || u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q);
+        return matchRole && matchQ;
+      });
+    }
+
+    function renderTable() {
+      updateCapacity();
+      const users = getFiltered();
+      const start = (currentPage - 1) * PER_PAGE;
+      const pageUsers = users.slice(start, start + PER_PAGE);
+      const tbody = document.getElementById('users-body');
+
+      if (pageUsers.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">👥</div><h3>No users found</h3><p>No registered users match your current filter</p></div></td></tr>`;
+        renderPagination(0);
+        return;
+      }
+
+      tbody.innerHTML = pageUsers.map((user, i) => {
+        const isMe = session && session.id === user.id;
+        const permLabel = rolePerms[user.role] || user.role;
+        const permColors = { student: 'color:#8B0000;background:rgba(139,0,0,0.07)', teacher: 'color:#7a5c00;background:rgba(201,168,76,0.12)', official: 'color:#1a6b3a;background:rgba(39,174,96,0.1)' };
+        return `
+          <tr ${isMe ? 'style="background:rgba(201,168,76,0.06);"' : ''}>
+            <td style="color:#aaa;font-size:0.8rem;">${start + i + 1}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div style="width:32px;height:32px;border-radius:50%;background:${user.role === 'student' ? 'rgba(139,0,0,0.1)' : user.role === 'teacher' ? 'rgba(201,168,76,0.2)' : 'rgba(52,73,94,0.1)'};display:flex;align-items:center;justify-content:center;font-size:0.95rem;">${user.role === 'student' ? '🎓' : user.role === 'teacher' ? '📚' : '🏛️'}</div>
+                <div>
+                  <div style="font-weight:600;font-size:0.87rem;">${user.name} ${isMe ? '<span style="font-size:0.7rem;color:var(--sfac-gold);background:rgba(201,168,76,0.15);padding:1px 7px;border-radius:8px;">You</span>' : ''}</div>
+                </div>
+              </div>
+            </td>
+            <td style="font-size:0.83rem;color:#555;font-family:monospace;">@${user.username}</td>
+            <td>${SFAC_APP.getRoleBadge(user.role)}</td>
+            <td><span style="font-size:0.75rem;padding:3px 10px;border-radius:10px;font-weight:600;${permColors[user.role]}">${permLabel}</span></td>
+            <td style="font-size:0.8rem;color:#888;">${SFAC_APP.formatDate(user.registeredAt)}</td>
+            <td>
+              ${!isMe
+                ? `<button class="btn btn-sm" style="background:#fde8e8;color:#c0392b;border:none;cursor:pointer;border-radius:6px;padding:5px 12px;font-family:Poppins,sans-serif;font-weight:600;"
+                    onclick="openDeleteModal('${user.id}','${user.name.replace(/'/g, "\\'")}','${user.role}')">🗑️ Remove</button>`
+                : `<span style="font-size:0.75rem;color:#bbb;">Current session</span>`}
+            </td>
+          </tr>`;
+      }).join('');
+
+      renderPagination(users.length);
+    }
+
+    function renderPagination(total) {
+      const totalPages = Math.ceil(total / PER_PAGE);
+      const el = document.getElementById('pagination');
+      if (totalPages <= 1) { el.innerHTML = ''; return; }
+      let html = '';
+      if (currentPage > 1) html += `<button class="page-btn" onclick="goPage(${currentPage - 1})">‹</button>`;
+      for (let i = 1; i <= totalPages; i++) html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+      if (currentPage < totalPages) html += `<button class="page-btn" onclick="goPage(${currentPage + 1})">›</button>`;
+      el.innerHTML = html;
+    }
+
+    function goPage(p) { currentPage = p; renderTable(); }
+
+    function openDeleteModal(id, name, role) {
+      deleteTargetId = id;
+      document.getElementById('delete-user-name').textContent = name;
+      document.getElementById('delete-user-role').textContent = `Role: ${role.charAt(0).toUpperCase() + role.slice(1)} · @${SFAC_APP.getUsers().find(u => u.id === id)?.username || ''}`;
+      openModal('delete-modal');
+    }
+
+    function confirmDelete() {
+      SFAC_APP.deleteUser(deleteTargetId);
+      closeModal('delete-modal');
+      renderTable();
+      SFAC_APP.showToast('User account removed.', 'warning');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    document.querySelectorAll('.modal-overlay').forEach(o => {
+      o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); });
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>

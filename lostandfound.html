@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SFAC L&F" />
+  <meta name="theme-color" content="#8B0000" />
+  <meta name="description" content="SFAC Bacoor Campus Lost & Found Portal" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <title>SFAC Lost & Found – All Items</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+  <style>
+    .high-risk-tag{display:inline-flex;align-items:center;gap:3px;background:rgba(192,57,43,0.1);color:#c0392b;border:1px solid rgba(192,57,43,0.25);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.5px;}
+    .cash-tag{display:inline-flex;align-items:center;gap:3px;background:rgba(39,174,96,0.1);color:#1a6b3a;border:1px solid rgba(39,174,96,0.25);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;}
+    .cash-hidden-tag{display:inline-flex;align-items:center;gap:3px;background:rgba(149,165,166,0.12);color:#888;border:1px solid rgba(149,165,166,0.3);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;}
+    .pending-badge{display:inline-flex;align-items:center;gap:3px;background:rgba(230,126,34,0.12);color:#d35400;border:1px solid rgba(230,126,34,0.3);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;}
+    .lr-badge{display:inline-flex;align-items:center;gap:3px;background:rgba(52,152,219,0.12);color:#2980b9;border:1px solid rgba(52,152,219,0.3);font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;}
+    .cash-fields{display:none;} .cash-fields.show{display:block;}
+    .section-divider{font-size:0.72rem;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:1px;padding:6px 0 4px;border-bottom:1px solid #eee;margin:10px 0 8px;}
+    .my-lr-card{background:#f0f7ff;border:1px solid rgba(52,152,219,0.25);border-radius:8px;padding:10px 14px;margin-bottom:8px;font-size:0.82rem;}
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="home.html" class="navbar-brand">
+      <div class="logo-circle">SFAC</div>
+      <div class="brand-text">
+        <span class="brand-title">SFAC Lost &amp; Found</span>
+        <span class="brand-sub">Bacoor Campus</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="home.html">🏠 Home</a></li>
+      <li><a href="lostandfound.html" class="active">🔍 Lost &amp; Found</a></li>
+      <li><a href="claimed.html">✅ Claimed</a></li>
+      <li><a href="unclaimed.html">🕐 Not Claimed</a></li>
+      <li id="nav-admin-link" style="display:none;"><a href="admin.html">⚙️ Manage Users</a></li>
+    </ul>
+    <div class="nav-user">
+      <span class="user-badge" id="nav-user-role">—</span>
+      <span style="color:rgba(255,255,255,0.8);font-size:0.82rem;" id="nav-user-name">—</span>
+      <button class="btn-logout" onclick="SFAC_APP.logout()">🚪 Logout</button>
+    </div>
+  </nav>
+
+  <div class="hero-banner">
+    <h1>🔍 Lost &amp; <span>Found</span> Items</h1>
+    <div class="gold-divider"></div>
+    <p>All reported found items — SFAC Bacoor Campus</p>
+  </div>
+
+  <div class="main-content">
+
+    <!-- Stats -->
+    <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:1.5rem;">
+      <div class="stat-card red"><div class="stat-icon">🗂️</div><div class="stat-info"><h3 id="s-total">0</h3><p>Total Items</p></div></div>
+      <div class="stat-card orange"><div class="stat-icon">🔍</div><div class="stat-info"><h3 id="s-unclaimed">0</h3><p>Unclaimed</p></div></div>
+      <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-info"><h3 id="s-claimed">0</h3><p>Claimed</p></div></div>
+      <div class="stat-card gold" id="stat-pending-card" style="display:none;"><div class="stat-icon">⏳</div><div class="stat-info"><h3 id="s-pending">0</h3><p>Pending Reviews</p></div></div>
+    </div>
+
+    <!-- Role notice -->
+    <div id="role-notice" style="border-radius:10px;padding:11px 16px;margin-bottom:1rem;font-size:0.82rem;display:flex;align-items:center;gap:10px;"></div>
+
+    <!-- Pending alert (officials) -->
+    <div id="pending-alert" style="display:none;background:rgba(230,126,34,0.08);border:1px solid rgba(230,126,34,0.35);border-radius:10px;padding:12px 16px;margin-bottom:1rem;font-size:0.83rem;color:#7d3c00;display:flex;align-items:center;gap:10px;">
+      <span style="font-size:1.4rem;">⏳</span>
+      <span id="pending-alert-text"></span>
+      <a href="claimed.html" style="margin-left:auto;color:var(--sfac-red);font-weight:700;text-decoration:none;white-space:nowrap;">Review Now →</a>
+    </div>
+
+    <!-- My Lost Reports (students/teachers) -->
+    <div id="my-lr-section" style="display:none;background:white;border-radius:12px;padding:1.2rem 1.4rem;box-shadow:var(--shadow);margin-bottom:1.2rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+        <div class="section-title">📋 My Lost Item Reports</div>
+        <button class="btn btn-sm" style="background:rgba(52,152,219,0.12);color:#2980b9;border:1px solid rgba(52,152,219,0.3);border-radius:8px;font-family:Poppins,sans-serif;font-weight:600;cursor:pointer;padding:6px 14px;" onclick="openLostReportModal()">
+          + Report a Lost Item
+        </button>
+      </div>
+      <div id="my-lr-list"><p style="font-size:0.82rem;color:#aaa;">You have not filed any lost item reports yet.</p></div>
+    </div>
+
+    <!-- Items table -->
+    <div class="table-container">
+      <div class="table-toolbar">
+        <div class="section-title">All Found Items</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <div class="search-bar">
+            <span>🔎</span>
+            <input type="text" id="search-input" placeholder="Search items…" oninput="renderTable()" />
+          </div>
+          <select id="filter-status" onchange="renderTable()" style="padding:8px 12px;border:2px solid #e0e0e0;border-radius:8px;font-family:Poppins,sans-serif;font-size:0.82rem;outline:none;">
+            <option value="">All Status</option>
+            <option value="unclaimed">Unclaimed</option>
+            <option value="claimed">Claimed</option>
+          </select>
+          <select id="filter-cat" onchange="renderTable()" style="padding:8px 12px;border:2px solid #e0e0e0;border-radius:8px;font-family:Poppins,sans-serif;font-size:0.82rem;outline:none;">
+            <option value="">All Categories</option>
+            <option>Accessories</option><option>Books &amp; Supplies</option>
+            <option>Cash / Money</option><option>Clothing</option><option>Documents</option>
+            <option>Electronics</option><option>Food &amp; Drinks</option>
+            <option>Jewelry &amp; Valuables</option><option>Keys</option>
+            <option>Personal Items</option><option>Others</option>
+          </select>
+          <button id="btn-report" class="btn btn-primary" onclick="openAddModal()" style="display:none;">➕ Report Found Item</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Item Name</th><th>Category</th><th>Description</th>
+              <th>Location</th><th>Date Found</th><th>Reported By</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="items-body"></tbody>
+        </table>
+      </div>
+      <div id="pagination" class="pagination"></div>
+    </div>
+  </div>
+
+  <div class="footer"><span>SFAC Lost &amp; Found Portal</span> · Saint Francis of Assisi College – Bacoor Campus</div>
+
+  <!-- ===== REPORT FOUND ITEM MODAL (teacher/official) ===== -->
+  <div class="modal-overlay" id="add-modal">
+    <div class="modal" style="max-width:580px;">
+      <div class="modal-header">
+        <h3>➕ Report a Found Item</h3>
+        <button class="modal-close" onclick="closeModal('add-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:rgba(39,174,96,0.07);border:1px solid rgba(39,174,96,0.25);border-radius:8px;padding:9px 13px;margin-bottom:12px;font-size:0.8rem;color:#1a6b3a;">
+          ℹ️ This form is for reporting an item you <strong>found on campus</strong>. If you <em>lost</em> something, use the "Report a Lost Item" button instead.
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Item Name *</label>
+            <input type="text" id="f-name" placeholder="e.g. Black Umbrella" />
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="f-cat" onchange="toggleCashFields()">
+              <option value="">Select category</option>
+              <option>Accessories</option><option>Books &amp; Supplies</option>
+              <option>Cash / Money</option><option>Clothing</option><option>Documents</option>
+              <option>Electronics</option><option>Food &amp; Drinks</option>
+              <option>Jewelry &amp; Valuables</option><option>Keys</option>
+              <option>Personal Items</option><option>Others</option>
+            </select>
+          </div>
+        </div>
+        <div id="high-risk-notice" style="display:none;background:rgba(192,57,43,0.07);border:1px solid rgba(192,57,43,0.25);border-radius:8px;padding:9px 13px;margin-bottom:10px;font-size:0.8rem;color:#7a0000;">
+          ⚠️ <strong>High-Risk Category.</strong> The amount/denomination details you enter below are <strong>confidential</strong> — they will only be visible to SFAC Officials. Students will never see this information, preventing coached false claims.
+        </div>
+        <!-- Cash fields -->
+        <div class="cash-fields" id="cash-fields-report">
+          <div class="section-divider">💵 Cash Details (Confidential — Officials Only)</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Total Amount Found (₱) *</label>
+              <input type="number" id="f-cash-amount" placeholder="e.g. 1000" min="1" />
+            </div>
+            <div class="form-group">
+              <label>Denomination Breakdown *</label>
+              <input type="text" id="f-cash-denom" placeholder="e.g. 1x ₱500, 2x ₱200, 1x ₱100" />
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description / Distinguishing Features</label>
+          <textarea id="f-desc" rows="2" placeholder="Describe the item…" style="resize:vertical;"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Location Found *</label>
+            <select id="f-loc">
+              <option value="">Select location</option>
+              <option>Canteen Area</option><option>Library</option><option>Gymnasium</option>
+              <option>Classroom</option><option>Comfort Room</option><option>Parking Lot</option>
+              <option>Hallway</option><option>School Entrance</option><option>Faculty Room</option>
+              <option>Principal's Office</option><option>Others</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date Found *</label>
+            <input type="date" id="f-date" />
+          </div>
+        </div>
+        <div id="add-error" style="color:#c0392b;font-size:0.8rem;margin-bottom:8px;display:none;"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button class="btn btn-outline" onclick="closeModal('add-modal')">Cancel</button>
+          <button class="btn btn-primary" onclick="submitItem()">📋 Submit Found Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== REPORT LOST ITEM MODAL (all users) ===== -->
+  <div class="modal-overlay" id="lost-report-modal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#1a5276,#2980b9);">
+        <h3>📋 Report a Lost Item</h3>
+        <button class="modal-close" onclick="closeModal('lost-report-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:rgba(52,152,219,0.07);border:1px solid rgba(52,152,219,0.25);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:0.8rem;color:#1a5276;">
+          📌 Fill this out if <strong>you lost something on campus</strong>. An SFAC Official will cross-check your report with found items. For cash, you must state the exact amount — this prevents other people from falsely claiming your money.
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your Full Name *</label>
+            <input type="text" id="lr-name" placeholder="Enter your full name" />
+          </div>
+          <div class="form-group">
+            <label>Your School / Employee ID No. *</label>
+            <input type="text" id="lr-id-number" placeholder="e.g. 2024-00456" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Type of ID *</label>
+          <select id="lr-id-type">
+            <option value="">Select ID type</option>
+            <option>SFAC School ID</option><option>Employee ID</option>
+            <option>Government ID</option><option>Barangay ID</option>
+            <option>Other School Document</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Category of Lost Item *</label>
+            <select id="lr-category" onchange="toggleLRCashFields()">
+              <option value="">Select category</option>
+              <option>Accessories</option><option>Books &amp; Supplies</option>
+              <option>Cash / Money</option><option>Clothing</option><option>Documents</option>
+              <option>Electronics</option><option>Food &amp; Drinks</option>
+              <option>Jewelry &amp; Valuables</option><option>Keys</option>
+              <option>Personal Items</option><option>Others</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date Lost *</label>
+            <input type="date" id="lr-date" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Where Did You Lose It? *</label>
+          <select id="lr-location">
+            <option value="">Select location</option>
+            <option>Canteen Area</option><option>Library</option><option>Gymnasium</option>
+            <option>Classroom</option><option>Comfort Room</option><option>Parking Lot</option>
+            <option>Hallway</option><option>School Entrance</option><option>Faculty Room</option>
+            <option>Principal's Office</option><option>Others</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Description of Lost Item *</label>
+          <textarea id="lr-description" rows="2" placeholder="Describe what you lost in detail…" style="resize:vertical;"></textarea>
+        </div>
+
+        <!-- Cash fields — shown only when Cash / Money is selected -->
+        <div class="cash-fields" id="lr-cash-fields">
+          <div class="section-divider">💵 Cash Details — State Independently</div>
+          <div style="background:rgba(192,57,43,0.06);border:1px solid rgba(192,57,43,0.2);border-radius:8px;padding:9px 13px;margin-bottom:10px;font-size:0.79rem;color:#7a0000;">
+            ⚠️ Enter the exact amount and denominations <strong>from memory</strong>. This is recorded <em>before</em> you see any found item listing. If your details match the found item's confidential record, it proves the money is yours. <strong>Do not guess.</strong>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Exact Amount Lost (₱) *</label>
+              <input type="number" id="lr-cash-amount" placeholder="e.g. 1000" min="1" />
+            </div>
+            <div class="form-group">
+              <label>Denomination Breakdown *</label>
+              <input type="text" id="lr-cash-denom" placeholder="e.g. 1x ₱500, 2x ₱200, 1x ₱100" />
+            </div>
+          </div>
+        </div>
+
+        <div id="lr-error" style="color:#c0392b;font-size:0.8rem;margin-bottom:8px;display:none;"></div>
+        <div id="lr-success" style="color:#27ae60;font-size:0.8rem;margin-bottom:8px;display:none;"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button class="btn btn-outline" onclick="closeModal('lost-report-modal')">Cancel</button>
+          <button class="btn" style="background:linear-gradient(135deg,#1a5276,#2980b9);color:white;" onclick="submitLostReport()">📋 Submit Lost Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CLAIM MODAL (official only) ===== -->
+  <div class="modal-overlay" id="claim-modal">
+    <div class="modal" style="max-width:580px;">
+      <div class="modal-header" style="background:linear-gradient(135deg,#1a6b3a,#27ae60);">
+        <h3>✅ Claim Verification</h3>
+        <button class="modal-close" onclick="closeModal('claim-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="claim-item-info" style="background:#f0faf4;border:1px solid rgba(39,174,96,0.3);border-radius:8px;padding:12px;margin-bottom:10px;font-size:0.85rem;"></div>
+        <!-- Lost report cross-reference box -->
+        <div id="claim-lr-matches" style="display:none;background:rgba(52,152,219,0.07);border:1px solid rgba(52,152,219,0.3);border-radius:8px;padding:11px 14px;margin-bottom:10px;font-size:0.82rem;color:#1a5276;">
+          <strong>📋 Matching Lost Reports on File:</strong>
+          <div id="claim-lr-list" style="margin-top:6px;"></div>
+        </div>
+        <div id="conflict-warning" style="display:none;background:rgba(192,57,43,0.07);border:1px solid rgba(192,57,43,0.3);border-radius:8px;padding:11px 14px;margin-bottom:10px;font-size:0.82rem;color:#7a0000;">
+          <strong>⚠️ Conflict!</strong><br><span id="conflict-warning-text"></span>
+        </div>
+        <div id="claim-highrisk-notice" style="display:none;background:rgba(230,126,34,0.07);border:1px solid rgba(230,126,34,0.3);border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:0.8rem;color:#7d3c00;">
+          🛡️ <strong>High-Risk Item.</strong> This goes to the <strong>Review Queue</strong> first. Approve it from the <a href="claimed.html" style="color:var(--sfac-red);font-weight:700;">Claims Review</a> page.
+        </div>
+        <div style="background:rgba(139,0,0,0.05);border:1px solid rgba(139,0,0,0.18);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:0.79rem;color:#7a0000;display:flex;gap:8px;">
+          <span style="font-size:1.1rem;flex-shrink:0;">🛡️</span>
+          <span>To prevent false claims, the claimant must present <strong>valid ID and proof of ownership</strong>. All details are permanently recorded.</span>
+        </div>
+        <div class="form-group">
+          <label>Claimant's Full Name *</label>
+          <input type="text" id="claim-by" placeholder="Full name of the person claiming" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>School / Employee ID No. *</label>
+            <input type="text" id="claim-id-number" placeholder="e.g. 2024-10234" />
+          </div>
+          <div class="form-group">
+            <label>Type of ID Presented *</label>
+            <select id="claim-id-type">
+              <option value="">Select ID type</option>
+              <option>SFAC School ID</option><option>Employee ID</option>
+              <option>Government ID</option><option>Barangay ID</option>
+              <option>Other School Document</option>
+            </select>
+          </div>
+        </div>
+        <!-- Cash fields -->
+        <div id="cash-claim-fields" class="cash-fields">
+          <div class="section-divider">💵 Cash Ownership Verification (Confidential Record Visible to You)</div>
+          <div id="cash-record-reveal" style="background:rgba(39,174,96,0.08);border:1px solid rgba(39,174,96,0.3);border-radius:8px;padding:9px 13px;margin-bottom:10px;font-size:0.82rem;color:#1a6b3a;"></div>
+          <div style="background:rgba(192,57,43,0.06);border:1px solid rgba(192,57,43,0.2);border-radius:8px;padding:9px 13px;margin-bottom:10px;font-size:0.79rem;color:#7a0000;">
+            ⚠️ Ask the claimant to state the amount <strong>independently</strong> — do not read out the record above first.
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Amount Claimant States (₱) *</label>
+              <input type="number" id="claim-cash-amount" placeholder="What they say" min="1" />
+            </div>
+            <div class="form-group">
+              <label>Denominations Claimant States *</label>
+              <input type="text" id="claim-cash-denom" placeholder="What they say" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Amount Match? *</label>
+            <select id="claim-cash-match">
+              <option value="">Select result</option>
+              <option value="exact">✅ Exact match — amount and denominations correct</option>
+              <option value="partial">⚠️ Partial — amount correct, denominations differ slightly</option>
+              <option value="no">❌ No match — amount is wrong</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Proof of Ownership Description *</label>
+          <textarea id="claim-proof" rows="3" placeholder="Describe how ownership was proven…" style="resize:vertical;"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Verified By (Official)</label>
+          <input type="text" id="claim-verified-by" readonly style="background:#f5f5f5;color:#888;cursor:not-allowed;" />
+        </div>
+        <div id="claim-error" style="color:#c0392b;font-size:0.8rem;margin-bottom:8px;display:none;"></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button class="btn btn-outline" onclick="closeModal('claim-modal')">Cancel</button>
+          <button id="claim-submit-btn" class="btn btn-green" onclick="submitClaim()">✅ Confirm &amp; Mark Claimed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW MODAL -->
+  <div class="modal-overlay" id="view-modal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header"><h3>📋 Item Details</h3><button class="modal-close" onclick="closeModal('view-modal')">✕</button></div>
+      <div class="modal-body" id="view-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-container"></div>
+  <script src="js/app.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    const session = SFAC_APP.requireAuth();
+    SFAC_APP.renderNavUser();
+    if (SFAC_APP.can('manageUsers')) document.getElementById('nav-admin-link').style.display = '';
+    if (SFAC_APP.can('reportItem'))  document.getElementById('btn-report').style.display = '';
+
+    // Role notice
+    const notices = {
+      student: { bg:'rgba(139,0,0,0.06)', border:'rgba(139,0,0,0.2)', icon:'🎓',
+        text:'<strong>View Only.</strong> Browse found items. If you lost something, use <strong>"Report a Lost Item"</strong> — an official will cross-check it. For cash, you must state the exact amount from memory.' },
+      teacher: { bg:'rgba(201,168,76,0.08)', border:'rgba(201,168,76,0.3)', icon:'📚',
+        text:'<strong>Reporter.</strong> You can report found items. Cash denominations you enter are <strong>confidential</strong> — students never see them, preventing false claims.' },
+      official: { bg:'rgba(39,174,96,0.07)', border:'rgba(39,174,96,0.25)', icon:'🏛️',
+        text:'<strong>Full Control.</strong> You see all confidential cash details. Lost reports from students are cross-referenced here for verification.' },
+    };
+    const n = notices[session.role];
+    if (n) {
+      const el = document.getElementById('role-notice');
+      el.style.cssText = `background:${n.bg};border:1px solid ${n.border};border-radius:10px;padding:11px 16px;margin-bottom:1rem;font-size:0.82rem;display:flex;align-items:center;gap:10px;`;
+      el.innerHTML = `<span style="font-size:1.2rem;">${n.icon}</span><span>${n.text}</span>`;
+    }
+
+    // Show "My Lost Reports" panel for non-officials
+    if (!SFAC_APP.can('viewSensitive')) {
+      document.getElementById('my-lr-section').style.display = '';
+      renderMyLostReports();
+    }
+
+    function renderMyLostReports() {
+      const reports = SFAC_APP.getMyLostReports();
+      const container = document.getElementById('my-lr-list');
+      if (!reports.length) {
+        container.innerHTML = '<p style="font-size:0.82rem;color:#aaa;margin:0;">No lost reports filed yet. Click "+ Report a Lost Item" if you lost something.</p>';
+        return;
+      }
+      container.innerHTML = reports.map(r => `
+        <div class="my-lr-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong>${r.lostItemDescription.substring(0, 60)}${r.lostItemDescription.length > 60 ? '…' : ''}</strong>
+              <div style="color:#888;font-size:0.77rem;margin-top:2px;">
+                📍 ${r.lostLocation} · 📅 ${SFAC_APP.formatDate(r.lostDate)} · ${r.lostCategory}
+                ${r.lostCategory === 'Cash / Money' && r.statedAmount ? `· 💵 ₱${Number(r.statedAmount).toLocaleString()} stated` : ''}
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              ${SFAC_APP.getLostReportStatusBadge(r.status)}
+              <span style="font-size:0.7rem;font-family:monospace;background:#eee;padding:2px 7px;border-radius:6px;">${r.id}</span>
+            </div>
+          </div>
+          ${r.reviewNote ? `<div style="margin-top:6px;font-size:0.78rem;color:#888;font-style:italic;">Note: ${r.reviewNote}</div>` : ''}
+        </div>`).join('');
+    }
+
+    function refreshPendingAlert() {
+      if (!SFAC_APP.can('claimItem')) return;
+      const pending = SFAC_APP.getAllPendingRequests();
+      document.getElementById('s-pending').textContent = pending.length;
+      const card = document.getElementById('stat-pending-card');
+      const alert = document.getElementById('pending-alert');
+      if (pending.length) {
+        card.style.display = '';
+        alert.style.display = 'flex';
+        document.getElementById('pending-alert-text').innerHTML =
+          `<strong>${pending.length} pending claim request${pending.length > 1 ? 's' : ''}</strong> waiting for review — high-risk items needing official approval.`;
+      } else {
+        card.style.display = 'none';
+        alert.style.display = 'none';
+      }
+    }
+
+    let currentPage = 1, PER_PAGE = 10, claimTargetId = null, claimIsHighRisk = false;
+
+    function getFiltered() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const st = document.getElementById('filter-status').value;
+      const cat = document.getElementById('filter-cat').value;
+      return SFAC_APP.getItems().filter(i => {
+        const mQ = !q || i.itemName.toLowerCase().includes(q) || (i.description||'').toLowerCase().includes(q) || i.location.toLowerCase().includes(q) || i.id.toLowerCase().includes(q);
+        return mQ && (!st || i.status === st) && (!cat || i.category === cat);
+      }).reverse();
+    }
+
+    function renderTable() {
+      const all = SFAC_APP.getItems();
+      document.getElementById('s-total').textContent    = all.length;
+      document.getElementById('s-unclaimed').textContent = all.filter(i => i.status === 'unclaimed').length;
+      document.getElementById('s-claimed').textContent   = all.filter(i => i.status === 'claimed').length;
+      refreshPendingAlert();
+
+      const items = getFiltered();
+      const start = (currentPage - 1) * PER_PAGE;
+      const tbody = document.getElementById('items-body');
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📭</div><h3>No items found</h3></div></td></tr>`;
+      } else {
+        const canSee = SFAC_APP.can('viewSensitive');
+        tbody.innerHTML = items.slice(start, start + PER_PAGE).map(item => {
+          const isHR   = SFAC_APP.isHighRisk(item.category);
+          const isCash = item.category === 'Cash / Money';
+          const pending = SFAC_APP.getPendingRequestsForItem(item.id);
+          const lrMatches = SFAC_APP.getLostReportsForItem(item);
+
+          // Category cell — amount shown only to officials
+          let catCell = `<span style="font-size:0.78rem;background:#f0f0f0;padding:2px 8px;border-radius:10px;">${item.category}</span>`;
+          if (isCash) {
+            if (canSee && item.cashAmount) {
+              catCell += ` <span class="cash-tag">₱${Number(item.cashAmount).toLocaleString()}</span>`;
+            } else {
+              catCell += ` <span class="cash-hidden-tag">💰 Cash</span>`;
+            }
+          } else if (isHR) {
+            catCell += ` <span class="high-risk-tag">⚠️ High-Risk</span>`;
+          }
+          if (pending.length && item.status === 'unclaimed') catCell += `<br><span class="pending-badge">⏳ ${pending.length} pending</span>`;
+          if (lrMatches.length && canSee && item.status === 'unclaimed') catCell += `<br><span class="lr-badge">📋 ${lrMatches.length} lost report${lrMatches.length > 1 ? 's' : ''}</span>`;
+
+          let actions = `<button class="btn btn-sm" style="background:#eee;border:none;cursor:pointer;border-radius:6px;" onclick="viewItem('${item.id}')">👁️</button>`;
+          if (SFAC_APP.can('claimItem')) {
+            if (item.status === 'unclaimed') actions += ` <button class="btn btn-green btn-sm" onclick="openClaimModal('${item.id}')">✅ Claim</button>`;
+            else actions += ` <button class="btn btn-orange btn-sm" onclick="unclaimItem('${item.id}')">↩️ Unclaim</button>`;
+          }
+          if (SFAC_APP.can('deleteItem')) actions += ` <button class="btn btn-sm" style="background:#fde8e8;color:#c0392b;border:none;cursor:pointer;border-radius:6px;" onclick="deleteItem('${item.id}')">🗑️</button>`;
+
+          return `<tr>
+            <td><strong style="color:var(--sfac-red);font-size:0.82rem;">${item.id}</strong></td>
+            <td><strong>${item.itemName}</strong></td>
+            <td>${catCell}</td>
+            <td style="max-width:150px;"><span style="font-size:0.79rem;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:150px;" title="${item.description||''}">${item.description||'—'}</span></td>
+            <td>📍 ${item.location}</td>
+            <td>${SFAC_APP.formatDate(item.foundDate)}</td>
+            <td style="font-size:0.79rem;color:#666;">${item.foundBy}</td>
+            <td>${SFAC_APP.getStatusBadge(item.status)}</td>
+            <td><div style="display:flex;gap:4px;flex-wrap:wrap;">${actions}</div></td>
+          </tr>`;
+        }).join('');
+      }
+      renderPagination(items.length);
+    }
+
+    function renderPagination(total) {
+      const pages = Math.ceil(total / PER_PAGE);
+      const el = document.getElementById('pagination');
+      if (pages <= 1) { el.innerHTML = ''; return; }
+      let h = '';
+      if (currentPage > 1) h += `<button class="page-btn" onclick="goPage(${currentPage-1})">‹</button>`;
+      for (let i = 1; i <= pages; i++) h += `<button class="page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+      if (currentPage < pages) h += `<button class="page-btn" onclick="goPage(${currentPage+1})">›</button>`;
+      el.innerHTML = h;
+    }
+    function goPage(p) { currentPage = p; renderTable(); }
+
+    // ---- ADD FOUND ITEM ----
+    function toggleCashFields() {
+      const cat = document.getElementById('f-cat').value;
+      const isCash = cat === 'Cash / Money';
+      const isHR   = SFAC_APP.isHighRisk(cat);
+      document.getElementById('cash-fields-report').classList.toggle('show', isCash);
+      document.getElementById('high-risk-notice').style.display = isHR ? '' : 'none';
+    }
+    function openAddModal() {
+      if (!SFAC_APP.can('reportItem')) { SFAC_APP.showToast('Access denied.', 'error'); return; }
+      document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('add-error').style.display = 'none';
+      document.getElementById('high-risk-notice').style.display = 'none';
+      ['f-name','f-desc','f-cash-amount','f-cash-denom'].forEach(id => { const e=document.getElementById(id); if(e) e.value=''; });
+      ['f-cat','f-loc'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('cash-fields-report').classList.remove('show');
+      openModal('add-modal');
+    }
+    function submitItem() {
+      if (!SFAC_APP.can('reportItem')) return;
+      const name = document.getElementById('f-name').value.trim();
+      const cat  = document.getElementById('f-cat').value;
+      const desc = document.getElementById('f-desc').value.trim();
+      const loc  = document.getElementById('f-loc').value;
+      const date = document.getElementById('f-date').value;
+      const errEl = document.getElementById('add-error');
+      if (!name||!cat||!loc||!date) { errEl.textContent='⚠️ Please fill in all required fields.'; errEl.style.display='block'; return; }
+      let cashAmount=null, cashDenominations=null;
+      if (cat === 'Cash / Money') {
+        cashAmount = parseFloat(document.getElementById('f-cash-amount').value);
+        cashDenominations = document.getElementById('f-cash-denom').value.trim();
+        if (!cashAmount||cashAmount<=0) { errEl.textContent='⚠️ Please enter the cash amount found.'; errEl.style.display='block'; return; }
+        if (!cashDenominations) { errEl.textContent='⚠️ Please enter the denomination breakdown.'; errEl.style.display='block'; return; }
+      }
+      errEl.style.display='none';
+      SFAC_APP.addItem({ itemName:name, description:desc, category:cat, location:loc, foundDate:date, cashAmount, cashDenominations });
+      closeModal('add-modal');
+      currentPage=1; renderTable();
+      SFAC_APP.showToast('Found item reported successfully!', 'success');
+    }
+
+    // ---- SUBMIT LOST REPORT ----
+    function toggleLRCashFields() {
+      const cat = document.getElementById('lr-category').value;
+      document.getElementById('lr-cash-fields').classList.toggle('show', cat === 'Cash / Money');
+    }
+    function openLostReportModal() {
+      document.getElementById('lr-error').style.display='none';
+      document.getElementById('lr-success').style.display='none';
+      document.getElementById('lr-date').value = new Date().toISOString().split('T')[0];
+      ['lr-name','lr-id-number','lr-description','lr-cash-amount','lr-cash-denom'].forEach(id => { const e=document.getElementById(id); if(e) e.value=''; });
+      ['lr-id-type','lr-category','lr-location'].forEach(id => document.getElementById(id).value='');
+      document.getElementById('lr-cash-fields').classList.remove('show');
+      // Pre-fill name from session
+      document.getElementById('lr-name').value = session.name || '';
+      openModal('lost-report-modal');
+    }
+    function submitLostReport() {
+      const name    = document.getElementById('lr-name').value.trim();
+      const idNum   = document.getElementById('lr-id-number').value.trim();
+      const idType  = document.getElementById('lr-id-type').value;
+      const cat     = document.getElementById('lr-category').value;
+      const loc     = document.getElementById('lr-location').value;
+      const date    = document.getElementById('lr-date').value;
+      const desc    = document.getElementById('lr-description').value.trim();
+      const errEl   = document.getElementById('lr-error');
+      const succEl  = document.getElementById('lr-success');
+
+      if (!name||!idNum||!idType||!cat||!loc||!date||!desc) { errEl.textContent='⚠️ All fields are required.'; errEl.style.display='block'; succEl.style.display='none'; return; }
+
+      let statedAmount=null, statedDenominations=null;
+      if (cat === 'Cash / Money') {
+        statedAmount = parseFloat(document.getElementById('lr-cash-amount').value);
+        statedDenominations = document.getElementById('lr-cash-denom').value.trim();
+        if (!statedAmount||statedAmount<=0) { errEl.textContent='⚠️ Enter the exact amount you lost.'; errEl.style.display='block'; return; }
+        if (!statedDenominations) { errEl.textContent='⚠️ Enter the denomination breakdown.'; errEl.style.display='block'; return; }
+      }
+
+      const result = SFAC_APP.submitLostReport({ reporterName:name, reporterIdNumber:idNum, reporterIdType:idType, lostItemDescription:desc, lostCategory:cat, lostLocation:loc, lostDate:date, statedAmount, statedDenominations });
+      if (!result.success) { errEl.textContent='❌ ' + result.message; errEl.style.display='block'; succEl.style.display='none'; return; }
+
+      errEl.style.display='none';
+      succEl.textContent = `✅ Lost report ${result.report.id} submitted. An SFAC Official will cross-check your report with found items.`;
+      succEl.style.display='block';
+      renderMyLostReports();
+      setTimeout(() => closeModal('lost-report-modal'), 2500);
+    }
+
+    // ---- CLAIM ----
+    function openClaimModal(id) {
+      if (!SFAC_APP.can('claimItem')) { SFAC_APP.showToast('Only SFAC Officials can claim items.','error'); return; }
+      claimTargetId = id;
+      const item = SFAC_APP.getItems().find(i => i.id === id);
+      claimIsHighRisk = SFAC_APP.isHighRisk(item.category);
+      const isCash = item.category === 'Cash / Money';
+
+      // Item summary — show full cash details to official
+      let cashLine = '';
+      if (isCash && item.cashAmount) cashLine = `<div style="color:#1a6b3a;font-size:0.82rem;font-weight:700;margin-top:4px;">💵 On record: ₱${Number(item.cashAmount).toLocaleString()} — ${item.cashDenominations||'—'}<br><em style="font-weight:400;color:#888;font-size:0.75rem;">DO NOT share — ask claimant to state independently.</em></div>`;
+      document.getElementById('claim-item-info').innerHTML = `
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <div>
+            <strong>${item.itemName}</strong>${claimIsHighRisk?' <span class="high-risk-tag">⚠️ High-Risk</span>':''}
+            <div style="color:#888;font-size:0.8rem;margin-top:3px;">📍 ${item.location} · ${SFAC_APP.formatDate(item.foundDate)} · ${item.category}</div>
+            ${cashLine}
+          </div>
+          <span style="font-size:0.72rem;background:#f0f0f0;padding:3px 10px;border-radius:10px;">${item.id}</span>
+        </div>`;
+
+      // Show matching lost reports
+      const lrMatches = SFAC_APP.getLostReportsForItem(item);
+      const lrBox = document.getElementById('claim-lr-matches');
+      const lrList = document.getElementById('claim-lr-list');
+      if (lrMatches.length) {
+        lrBox.style.display = '';
+        lrList.innerHTML = lrMatches.map(r => `
+          <div style="border-top:1px solid rgba(52,152,219,0.15);padding:6px 0;font-size:0.8rem;">
+            <strong>${r.reporterName}</strong> (${r.reporterIdNumber}) — ${r.reporterRole}
+            ${r.lostCategory==='Cash / Money'&&r.statedAmount ? `<br>💵 States: ₱${Number(r.statedAmount).toLocaleString()} — ${r.statedDenominations||'—'}
+              <span style="margin-left:6px;font-weight:700;${Number(r.statedAmount)===Number(item.cashAmount)?'color:#27ae60;':'color:#c0392b;'}">
+                ${Number(r.statedAmount)===Number(item.cashAmount)?'✅ Matches record':'❌ Does NOT match'}
+              </span>` : ''}
+            <span style="margin-left:8px;">${SFAC_APP.getLostReportStatusBadge(r.status)}</span>
+          </div>`).join('');
+      } else { lrBox.style.display = 'none'; }
+
+      // Conflict check
+      const pending = SFAC_APP.getPendingRequestsForItem(id);
+      const conflictEl = document.getElementById('conflict-warning');
+      if (pending.length) {
+        conflictEl.style.display='';
+        document.getElementById('conflict-warning-text').innerHTML = `This item already has <strong>${pending.length} pending claim request(s)</strong>. Adding another queues it for review. Go to <a href="claimed.html" style="color:var(--sfac-red);font-weight:700;">Claims Review</a>.`;
+      } else conflictEl.style.display='none';
+
+      document.getElementById('claim-highrisk-notice').style.display = claimIsHighRisk ? '' : 'none';
+      document.getElementById('cash-claim-fields').classList.toggle('show', isCash);
+      if (isCash && item.cashAmount) {
+        document.getElementById('cash-record-reveal').innerHTML = `<strong>Recorded:</strong> ₱${Number(item.cashAmount).toLocaleString()} · ${item.cashDenominations||'—'}`;
+      }
+
+      const btn = document.getElementById('claim-submit-btn');
+      btn.textContent = claimIsHighRisk ? '⏳ Submit for Review' : '✅ Confirm & Mark Claimed';
+      btn.className   = claimIsHighRisk ? 'btn btn-orange' : 'btn btn-green';
+
+      ['claim-by','claim-id-number','claim-proof','claim-cash-amount','claim-cash-denom'].forEach(fid => { const e=document.getElementById(fid); if(e) e.value=''; });
+      document.getElementById('claim-id-type').value='';
+      const m=document.getElementById('claim-cash-match'); if(m) m.value='';
+      document.getElementById('claim-verified-by').value = session.name+' (@'+session.username+')';
+      document.getElementById('claim-error').style.display='none';
+      openModal('claim-modal');
+    }
+
+    function submitClaim() {
+      if (!SFAC_APP.can('claimItem')) return;
+      const name   = document.getElementById('claim-by').value.trim();
+      const idNum  = document.getElementById('claim-id-number').value.trim();
+      const idType = document.getElementById('claim-id-type').value;
+      const proof  = document.getElementById('claim-proof').value.trim();
+      const item   = SFAC_APP.getItems().find(i => i.id === claimTargetId);
+      const isCash = item.category === 'Cash / Money';
+      if (!name)  { showClaimErr('⚠️ Claimant name required.'); return; }
+      if (!idNum) { showClaimErr('⚠️ ID number required.'); return; }
+      if (!idType){ showClaimErr('⚠️ Select ID type.'); return; }
+      if (!proof||proof.length<10){ showClaimErr('⚠️ Proof description required (min 10 chars).'); return; }
+      let statedAmount=null, statedDenominations=null;
+      if (isCash) {
+        statedAmount       = document.getElementById('claim-cash-amount').value.trim();
+        statedDenominations= document.getElementById('claim-cash-denom').value.trim();
+        const matchResult  = document.getElementById('claim-cash-match').value;
+        if (!statedAmount)        { showClaimErr('⚠️ Enter amount stated by claimant.'); return; }
+        if (!statedDenominations) { showClaimErr('⚠️ Enter denominations stated by claimant.'); return; }
+        if (!matchResult)         { showClaimErr('⚠️ Select amount verification result.'); return; }
+        if (matchResult==='no')   { showClaimErr('❌ Amount does not match record. Claim is INVALID.'); return; }
+        if (matchResult==='partial') { if (!confirm('⚠️ Partial match. Submit to review queue?\n\nOK = Submit | Cancel = Go back.')) return; }
+      }
+      document.getElementById('claim-error').style.display='none';
+      if (claimIsHighRisk) {
+        const result = SFAC_APP.submitClaimRequest(claimTargetId, { itemName:item.itemName, claimantName:name, claimantIdNumber:idNum, claimantIdType:idType, claimProof:proof, statedAmount, statedDenominations });
+        if (!result.success) { showClaimErr('❌ '+result.message); return; }
+        // Also mark the matching lost report as linked
+        const lrMatches = SFAC_APP.getLostReportsForItem(item);
+        lrMatches.filter(r=>r.reporterIdNumber===idNum).forEach(r => SFAC_APP.linkLostReportToItem(r.id, item.id));
+        closeModal('claim-modal'); renderTable();
+        SFAC_APP.showToast(`Queued for review (${result.request.id}). Go to Claims Review.`, 'warning');
+      } else {
+        SFAC_APP.markClaimed(claimTargetId, name, idNum, `[${idType}] ${proof}`);
+        const lrMatches = SFAC_APP.getLostReportsForItem(item);
+        lrMatches.filter(r=>r.reporterIdNumber===idNum).forEach(r => SFAC_APP.resolveLostReport(r.id, 'Item claimed and returned.'));
+        closeModal('claim-modal'); renderTable();
+        SFAC_APP.showToast(`Item marked as claimed by ${name}.`, 'success');
+      }
+    }
+
+    function showClaimErr(msg) { const e=document.getElementById('claim-error'); e.textContent=msg; e.style.display='block'; }
+    function unclaimItem(id) {
+      if (!SFAC_APP.can('unclaimItem')) { SFAC_APP.showToast('Only SFAC Officials can unclaim items.','error'); return; }
+      if (!confirm('Remove claim and reset to unclaimed? All pending requests will be cleared.')) return;
+      SFAC_APP.markUnclaimed(id); renderTable();
+      SFAC_APP.showToast('Item moved back to unclaimed.','warning');
+    }
+    function deleteItem(id) {
+      if (!SFAC_APP.can('deleteItem')) { SFAC_APP.showToast('Only SFAC Officials can delete items.','error'); return; }
+      if (!confirm('Delete permanently? Cannot be undone.')) return;
+      SFAC_APP.deleteItem(id); renderTable();
+      SFAC_APP.showToast('Item deleted.','error');
+    }
+
+    function viewItem(id) {
+      const item = SFAC_APP.getItems().find(i => i.id === id);
+      const isCash = item.category === 'Cash / Money';
+      const isHR   = SFAC_APP.isHighRisk(item.category);
+      const canSee = SFAC_APP.can('viewSensitive');
+      const lrMatches = SFAC_APP.getLostReportsForItem(item);
+      const pending = SFAC_APP.getPendingRequestsForItem(id);
+
+      // Cash display — officials see full, others see "confidential"
+      let cashSection = '';
+      if (isCash) {
+        if (canSee) {
+          cashSection = `<div style="background:rgba(39,174,96,0.06);border:1px solid rgba(39,174,96,0.2);border-radius:8px;padding:10px;margin:8px 0;">
+            <div style="font-size:0.72rem;font-weight:700;color:#1a6b3a;margin-bottom:6px;text-transform:uppercase;">💵 Confidential Cash Record (Officials Only)</div>
+            ${buildRow('Amount', '₱' + Number(item.cashAmount).toLocaleString())}
+            ${buildRow('Denominations', item.cashDenominations||'—')}
+          </div>`;
+        } else {
+          cashSection = `<div style="background:rgba(149,165,166,0.1);border:1px solid rgba(149,165,166,0.3);border-radius:8px;padding:10px;margin:8px 0;font-size:0.82rem;color:#666;">
+            💰 <strong>Cash item</strong> — amount and denomination details are <strong>confidential</strong>.<br>
+            To claim, approach an SFAC Official and state the exact amount from memory. The official will verify against the confidential record.
+          </div>`;
+        }
+      }
+
+      // Lost report cross-reference (officials only)
+      let lrSection = '';
+      if (canSee && lrMatches.length) {
+        lrSection = `<div style="background:rgba(52,152,219,0.06);border:1px solid rgba(52,152,219,0.25);border-radius:8px;padding:10px;margin:8px 0;">
+          <div style="font-size:0.72rem;font-weight:700;color:#2980b9;margin-bottom:6px;text-transform:uppercase;">📋 ${lrMatches.length} Matching Lost Report(s)</div>
+          ${lrMatches.map(r=>`
+            <div style="padding:5px 0;border-bottom:1px solid rgba(52,152,219,0.1);font-size:0.8rem;">
+              <strong>${r.reporterName}</strong> · ID: ${r.reporterIdNumber} · ${r.reporterRole}
+              ${r.statedAmount ? `<br>States: ₱${Number(r.statedAmount).toLocaleString()} — ${r.statedDenominations||'—'}
+                <strong style="${Number(r.statedAmount)===Number(item.cashAmount)?'color:#27ae60':'color:#c0392b'}">
+                  ${Number(r.statedAmount)===Number(item.cashAmount)?'✅ Matches':'❌ Mismatch'}
+                </strong>` : ''}
+              ${SFAC_APP.getLostReportStatusBadge(r.status)}
+            </div>`).join('')}
+        </div>`;
+      }
+
+      let pendingSection = '';
+      if (pending.length && canSee) {
+        pendingSection = `<div style="background:rgba(230,126,34,0.07);border:1px solid rgba(230,126,34,0.3);border-radius:8px;padding:10px;margin:8px 0;">
+          <div style="font-size:0.72rem;font-weight:700;color:#d35400;text-transform:uppercase;margin-bottom:6px;">⏳ ${pending.length} Pending Claim Request(s)</div>
+          ${pending.map(r=>`<div style="font-size:0.8rem;padding:3px 0;border-bottom:1px solid #f5e0cc;">👤 ${r.claimantName} · @${r.submittedBy} · ${SFAC_APP.formatDate(r.submittedAt)}</div>`).join('')}
+          <a href="claimed.html" style="display:inline-block;margin-top:8px;font-size:0.8rem;color:var(--sfac-red);font-weight:700;">Review &amp; Approve →</a>
+        </div>`;
+      }
+
+      let claimSection = '';
+      if (item.status === 'claimed') {
+        claimSection = `<div style="background:#f0faf4;border:1px solid rgba(39,174,96,0.25);border-radius:8px;padding:12px;margin:8px 0;">
+          <div style="font-size:0.72rem;font-weight:700;color:#27ae60;text-transform:uppercase;margin-bottom:8px;">🛡️ Claim Verification Record</div>
+          ${buildRow('Claimed By','👤 '+(item.claimedBy||'—'))}
+          ${buildRow('Date Claimed',SFAC_APP.formatDate(item.claimedDate))}
+          ${buildRow('Claimant ID No.',item.claimantIdNumber||'—')}
+          ${buildRow('Proof / Evidence',item.claimProof||'—')}
+          ${buildRow('Verified By',item.verifiedBy?'@'+item.verifiedBy:'—')}
+        </div>`;
+      }
+
+      document.getElementById('view-body').innerHTML = `
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap;gap:6px;">
+            <h2 style="font-size:1.1rem;color:var(--sfac-red);">${item.itemName}${isHR?' <span class="high-risk-tag">⚠️ High-Risk</span>':''}</h2>
+            ${SFAC_APP.getStatusBadge(item.status)}
+          </div>
+          ${buildRow('Item ID',item.id)}
+          ${buildRow('Category',item.category)}
+          ${buildRow('Description',item.description||'—')}
+          ${buildRow('Location','📍 '+item.location)}
+          ${buildRow('Date Found',SFAC_APP.formatDate(item.foundDate))}
+          ${buildRow('Reported By',item.foundBy)}
+          ${cashSection}${lrSection}${pendingSection}${claimSection}
+          ${!canSee && item.status==='unclaimed' ? `<div style="background:rgba(139,0,0,0.05);border:1px solid rgba(139,0,0,0.15);border-radius:8px;padding:10px;margin-top:10px;font-size:0.8rem;color:#7a0000;">📢 To claim this item, approach an <strong>SFAC Official</strong> with your ID${isCash?' and state the exact cash amount independently':''}.</div>` : ''}
+        </div>
+        <div style="margin-top:1rem;display:flex;gap:8px;justify-content:flex-end;">
+          ${item.status==='unclaimed'&&SFAC_APP.can('claimItem')?`<button class="btn btn-green" onclick="closeModal('view-modal');openClaimModal('${item.id}')">✅ Claim This Item</button>`:''}
+          <button class="btn btn-outline" onclick="closeModal('view-modal')">Close</button>
+        </div>`;
+      openModal('view-modal');
+    }
+
+    function buildRow(label,value){
+      return `<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #f0f0f0;">
+        <span style="font-weight:600;font-size:0.78rem;color:#888;min-width:130px;text-transform:uppercase;letter-spacing:0.5px;flex-shrink:0;">${label}</span>
+        <span style="font-size:0.85rem;color:#333;word-break:break-word;">${value}</span>
+      </div>`;
+    }
+    function openModal(id){document.getElementById(id).classList.add('show');}
+    function closeModal(id){document.getElementById(id).classList.remove('show');}
+    document.querySelectorAll('.modal-overlay').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show');});});
+
+    renderTable();
+  </script>
+</body>
+</html>

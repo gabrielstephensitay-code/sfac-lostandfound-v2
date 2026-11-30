@@ -1,0 +1,566 @@
+/* ===================================================
+   SFAC LOST & FOUND — MOBILE / PWA STYLES
+   Loaded on all pages. Handles:
+   - Mobile bottom navigation bar
+   - Touch-friendly tap targets
+   - Hamburger menu for desktop nav on small screens
+   - PWA install banner
+   - Safe area insets (iPhone notch / Android nav bar)
+   - Responsive tweaks for all screen sizes
+   =================================================== */
+
+/* ---- Safe area support (iPhone X+, Android gestures) ---- */
+:root {
+  --safe-top:    env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left:   env(safe-area-inset-left, 0px);
+  --safe-right:  env(safe-area-inset-right, 0px);
+  --bottom-nav-h: 64px;
+}
+
+/* Add bottom padding so content isn't hidden under the bottom nav */
+body {
+  padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom));
+}
+
+/* ===== BOTTOM NAVIGATION BAR (mobile only) ===== */
+.bottom-nav {
+  display: none; /* hidden on desktop */
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--bottom-nav-h) + var(--safe-bottom));
+  background: linear-gradient(180deg, #6b0000 0%, #4a0000 100%);
+  box-shadow: 0 -3px 20px rgba(0,0,0,0.35);
+  z-index: 998;
+  padding-bottom: var(--safe-bottom);
+  border-top: 1px solid rgba(201,168,76,0.3);
+}
+
+.bottom-nav-inner {
+  display: flex;
+  align-items: stretch;
+  height: var(--bottom-nav-h);
+}
+
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  color: rgba(255,255,255,0.55);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+  padding: 6px 4px;
+  border-top: 2px solid transparent;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+}
+
+.bottom-nav-item .nav-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+  transition: transform 0.2s;
+}
+
+.bottom-nav-item:active .nav-icon {
+  transform: scale(0.85);
+}
+
+.bottom-nav-item.active {
+  color: var(--sfac-gold-light, #f0c040);
+  border-top-color: var(--sfac-gold, #C9A84C);
+  background: rgba(201,168,76,0.08);
+}
+
+.bottom-nav-item.active .nav-icon {
+  filter: drop-shadow(0 0 6px rgba(201,168,76,0.6));
+}
+
+/* Badge on nav item (pending count) */
+.bottom-nav-item .nav-badge {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 18px);
+  background: #e74c3c;
+  color: white;
+  font-size: 0.55rem;
+  font-weight: 800;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 1.5px solid #4a0000;
+}
+
+/* ===== HAMBURGER MENU BUTTON ===== */
+.hamburger-btn {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hamburger-btn span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: white;
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+
+.hamburger-btn.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+.hamburger-btn.open span:nth-child(2) { opacity: 0; }
+.hamburger-btn.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+/* ===== MOBILE DRAWER (slide-in side menu) ===== */
+.mobile-drawer-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(3px);
+  z-index: 1100;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.mobile-drawer-overlay.show {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.mobile-drawer-overlay.visible {
+  opacity: 1;
+}
+
+.mobile-drawer {
+  width: min(300px, 85vw);
+  height: 100%;
+  background: linear-gradient(180deg, #4a0000 0%, #2a0000 100%);
+  box-shadow: 4px 0 30px rgba(0,0,0,0.5);
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding-top: calc(var(--safe-top) + 16px);
+}
+
+.mobile-drawer-overlay.visible .mobile-drawer {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  padding: 1.2rem 1.4rem;
+  border-bottom: 1px solid rgba(201,168,76,0.25);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.drawer-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #8B0000;
+  flex-shrink: 0;
+  border: 2px solid rgba(201,168,76,0.5);
+}
+
+.drawer-title { color: white; font-size: 0.9rem; font-weight: 700; line-height: 1.2; }
+.drawer-sub   { color: rgba(201,168,76,0.9); font-size: 0.65rem; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+
+.drawer-user-card {
+  margin: 1rem 1rem 0.5rem;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(201,168,76,0.2);
+  border-radius: 10px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.drawer-user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(201,168,76,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.drawer-user-name  { font-size: 0.82rem; font-weight: 600; color: white; }
+.drawer-user-role  { font-size: 0.68rem; color: rgba(201,168,76,0.9); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.drawer-nav {
+  flex: 1;
+  padding: 0.5rem 0;
+}
+
+.drawer-nav-section {
+  padding: 8px 14px 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.drawer-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  color: rgba(255,255,255,0.75);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.drawer-nav-item:active {
+  background: rgba(255,255,255,0.08);
+}
+
+.drawer-nav-item.active {
+  color: var(--sfac-gold-light, #f0c040);
+  background: rgba(201,168,76,0.1);
+  border-left-color: var(--sfac-gold, #C9A84C);
+}
+
+.drawer-nav-item .dn-icon { font-size: 1.1rem; width: 24px; text-align: center; }
+
+.drawer-footer {
+  padding: 1rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.drawer-logout-btn {
+  width: 100%;
+  padding: 11px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 10px;
+  color: rgba(255,255,255,0.8);
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.drawer-logout-btn:active {
+  background: rgba(255,255,255,0.15);
+}
+
+/* ===== PWA INSTALL BANNER ===== */
+.pwa-install-banner {
+  display: none;
+  position: fixed;
+  bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px);
+  left: 12px;
+  right: 12px;
+  background: white;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+  z-index: 990;
+  border: 1px solid rgba(201,168,76,0.3);
+  align-items: center;
+  gap: 12px;
+  animation: slideUp 0.4s ease;
+}
+
+.pwa-install-banner.show {
+  display: flex;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.pwa-banner-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #8B0000, #c0392b);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.pwa-banner-text { flex: 1; }
+.pwa-banner-title { font-size: 0.85rem; font-weight: 700; color: #1a1a1a; }
+.pwa-banner-sub   { font-size: 0.72rem; color: #888; margin-top: 1px; }
+
+.pwa-banner-install {
+  background: linear-gradient(135deg, #8B0000, #c0392b);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pwa-banner-dismiss {
+  background: none;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: #aaa;
+  flex-shrink: 0;
+  padding: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ===== MOBILE RESPONSIVE OVERRIDES ===== */
+
+/* Touch target minimum size */
+button, a, .btn {
+  min-height: 36px;
+}
+
+/* Bigger tap areas on mobile */
+@media (max-width: 768px) {
+
+  /* Show bottom nav + hamburger, hide desktop nav */
+  .bottom-nav    { display: block; }
+  .hamburger-btn { display: flex; }
+  .nav-links     { display: none !important; }
+  .nav-user > span { display: none; }
+
+  /* Navbar compact */
+  .navbar {
+    padding: 0 1rem;
+    height: 56px;
+  }
+
+  .navbar-brand .brand-title { font-size: 0.85rem; }
+  .navbar-brand .brand-sub   { display: none; }
+  .logo-circle { width: 36px; height: 36px; font-size: 0.65rem; }
+
+  /* Hero smaller */
+  .hero-banner        { padding: 1.8rem 1rem 1.5rem; }
+  .hero-banner h1     { font-size: 1.4rem; }
+  .hero-banner p      { font-size: 0.8rem; }
+
+  /* Main content padding */
+  .main-content { padding: 1rem; }
+
+  /* Stats grid: 2 cols on phone */
+  .stats-grid { grid-template-columns: 1fr 1fr !important; gap: 0.75rem; }
+  .stat-card  { padding: 1rem 0.9rem; }
+  .stat-icon  { font-size: 1.3rem; width: 42px; height: 42px; }
+  .stat-info h3 { font-size: 1.5rem; }
+  .stat-info p  { font-size: 0.72rem; }
+
+  /* Buttons full-width inside toolbars */
+  .table-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 0.9rem 1rem;
+  }
+
+  .table-toolbar > div {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .table-toolbar select,
+  .table-toolbar .search-bar {
+    flex: 1 1 calc(50% - 5px);
+    min-width: 0;
+  }
+
+  .table-toolbar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Search bar full width */
+  .search-bar { width: 100%; }
+  .search-bar input { width: 100%; }
+
+  /* Table: horizontal scroll */
+  .table-container { overflow: visible; }
+  .table-container > div[style*="overflow-x"] { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 600px; }
+
+  /* Modal full-screen on small phones */
+  .modal-overlay { align-items: flex-end; padding: 0; }
+  .modal {
+    max-width: 100% !important;
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+    max-height: 92vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Form rows stack on mobile */
+  .form-row { grid-template-columns: 1fr !important; }
+
+  /* Section headers stack */
+  .section-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+
+  /* Cards full width */
+  .card { border-radius: 10px; }
+
+  /* Toast bottom position above bottom nav */
+  .toast-container {
+    bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 12px) !important;
+    right: 12px !important;
+    left: 12px !important;
+  }
+  .toast { max-width: 100%; }
+
+  /* Tab toggles scroll horizontally */
+  .tab-toggle {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0;
+    flex-wrap: nowrap !important;
+    gap: 4px;
+  }
+  .tab-btn, .tab-toggle button {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    padding: 8px 14px;
+  }
+
+  /* Login page */
+  .auth-wrapper    { max-width: 100%; }
+  .role-options    { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .slots-display   { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* Greeting card compact */
+  .main-content > div:first-child { flex-wrap: wrap; gap: 10px; }
+
+  /* Quick action tiles */
+  #quick-actions { grid-template-columns: 1fr 1fr !important; gap: 0.75rem; }
+
+  /* Admin capacity gauges */
+  .admin-capacity-grid { grid-template-columns: 1fr !important; }
+
+  /* Drawer nav items bigger tap area */
+  .drawer-nav-item { padding: 14px 20px; }
+
+  /* Pagination compact */
+  .page-btn { width: 32px; height: 32px; font-size: 0.75rem; }
+  .pagination { gap: 4px; padding: 0.75rem; }
+
+  /* Footer compact */
+  .footer { font-size: 0.72rem; padding: 1rem; margin-bottom: 0; }
+
+  /* Hero stats overlay */
+  .req-card { padding: 12px 14px; }
+  .req-group-header { padding: 10px 14px; }
+
+  /* Bottom margin on sections */
+  .table-container { margin-bottom: 0.5rem; }
+}
+
+/* Medium phones and tablets */
+@media (max-width: 480px) {
+  .hero-banner h1       { font-size: 1.2rem; letter-spacing: 1px; }
+  .stats-grid           { grid-template-columns: 1fr 1fr !important; }
+  #quick-actions        { grid-template-columns: 1fr 1fr !important; }
+  .auth-tabs .tab-btn   { font-size: 0.72rem; padding: 11px 8px; }
+  .auth-form-container  { padding: 1.2rem; }
+  .role-options         { gap: 5px; }
+  .role-option label    { padding: 8px 4px; font-size: 0.65rem; }
+  .role-option label .role-emoji { font-size: 1.1rem; }
+}
+
+/* Very small screens */
+@media (max-width: 360px) {
+  .hero-banner h1 { font-size: 1.05rem; }
+  .stats-grid     { grid-template-columns: 1fr 1fr !important; gap: 0.6rem; }
+  .main-content   { padding: 0.75rem; }
+  .bottom-nav-item .nav-icon { font-size: 1.15rem; }
+  .bottom-nav-item { font-size: 0.55rem; }
+}
+
+/* Tablet landscape — keep desktop nav */
+@media (min-width: 769px) {
+  .bottom-nav    { display: none !important; }
+  .hamburger-btn { display: none !important; }
+  body { padding-bottom: 0; }
+}
+
+/* PWA standalone mode — extra top padding for status bar */
+@media all and (display-mode: standalone) {
+  .navbar {
+    padding-top: var(--safe-top);
+    height: calc(56px + var(--safe-top));
+  }
+}
+
+/* ===== TOUCH FEEDBACK ===== */
+.btn:active,
+.stat-card:active { transform: scale(0.97) !important; }
+
+.bottom-nav-item:active {
+  background: rgba(201,168,76,0.15);
+}
+
+/* Smoother scroll */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Prevent text selection on tap */
+.btn, .bottom-nav-item, .drawer-nav-item, .tab-btn, .page-btn {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* iOS momentum scroll in modals */
+.modal {
+  -webkit-overflow-scrolling: touch;
+}
